@@ -130,6 +130,7 @@ void ll_obj_set_pos(ll_obj_t *obj,uint16_t x,uint16_t y)
    ll_area_set_pos(&obj->coords, x, y);
    ll_obj_invalidate(obj);
    ll_disp_inv_area(ll_disp_get_global(), &old);      
+   ll_obj_update_layout(obj);
 }
 
 
@@ -144,6 +145,7 @@ void ll_obj_set_size(ll_obj_t *obj, uint16_t w, uint16_t h)
     ll_area_set_height(&obj->coords,h);
     ll_obj_invalidate(obj);
     ll_disp_inv_area(ll_disp_get_global(), &old);
+    ll_obj_update_layout(obj);
 }
 
 void ll_obj_invalidate(ll_obj_t *obj)
@@ -341,6 +343,101 @@ void ll_obj_remove_style(ll_obj_t *obj, ll_style_t *style, uint32_t selector)
         }
     }
 }
+
+
+
+
+
+void ll_obj_layout_flex(ll_obj_t *obj)
+{
+    if(obj == NULL) return;
+    ll_style_value_t layout = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_LAYOUT);
+    if(layout.num != LL_LAYOUT_FLEX) return;
+    ll_style_value_t flow = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_FLOW);
+    ll_style_value_t main_place = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_MAIN_PLACE);
+    ll_style_value_t cross_place = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_CROSS_PLACE);
+    ll_style_value_t gap = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_GAP);
+    // 1. 遍历子对象，收集 size，计算总长度
+    uint16_t total_main = 0;  // 子对象主轴总长度
+    uint16_t count = 0;
+    ll_obj_t *child = obj->first_child;
+    while(child) {
+        uint16_t w = child->coords.end_x - child->coords.start_x + 1;
+        uint16_t h = child->coords.end_y - child->coords.start_y + 1;
+        if(flow.num == LL_FLEX_FLOW_ROW)
+            total_main += w;
+        else
+            total_main += h;
+        count++;
+        child = child->next_sibling;
+    }
+    if(count > 1 && main_place.num != LL_FLEX_PLACE_SPACE_BETWEEN) {
+      total_main += gap.num * (count - 1);
+    }
+    
+    // 2. 计算主轴起始偏移
+    uint16_t parent_w = obj->coords.end_x - obj->coords.start_x + 1;
+    uint16_t parent_h = obj->coords.end_y - obj->coords.start_y + 1;
+    uint16_t main_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_w : parent_h;
+    uint16_t main_offset = 0;
+    switch(main_place.num) {
+        case LL_FLEX_PLACE_START: main_offset = 0; break;
+        case LL_FLEX_PLACE_CENTER: 
+        if(total_main <= main_size){
+            main_offset = (main_size - total_main) / 2 ; 
+        }else{
+            main_offset = 0; 
+        }break;
+        case LL_FLEX_PLACE_END: main_offset = (total_main < main_size) ? main_size - total_main : 0; break;
+        case LL_FLEX_PLACE_SPACE_BETWEEN: main_offset = 0; break;
+    }
+    if(main_place.num == LL_FLEX_PLACE_SPACE_BETWEEN && count > 1)
+    {
+        gap.num = (main_size - (total_main)) / (count - 1);
+    }
+    // 3. 遍历子对象，设置位置
+    uint16_t pos = main_offset;
+    child = obj->first_child;
+    while(child) {
+        uint16_t w = child->coords.end_x - child->coords.start_x + 1;
+        uint16_t h = child->coords.end_y - child->coords.start_y + 1;
+        uint16_t main_len = (flow.num == LL_FLEX_FLOW_ROW) ? w : h;
+        uint16_t cross_len = (flow.num == LL_FLEX_FLOW_ROW) ? h : w;
+        uint16_t cross_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_h : parent_w;
+        uint16_t cross_offset = 0;
+        switch(cross_place.num) { 
+            case LL_FLEX_PLACE_START: cross_offset = 0; break;
+            case LL_FLEX_PLACE_CENTER: 
+            if(cross_len <= cross_size){
+                cross_offset = (cross_size - cross_len) / 2; 
+            }else{
+                cross_offset = 0; 
+            } break;
+            case LL_FLEX_PLACE_END: cross_offset = (cross_len < cross_size) ? cross_size - cross_len : 0; break;
+            case LL_FLEX_PLACE_STRETCH: cross_offset = 0; /* TODO: 拉伸 */ break;
+        }
+        if(flow.num == LL_FLEX_FLOW_ROW)
+            ll_obj_set_pos(child, pos, cross_offset);
+        else
+            ll_obj_set_pos(child, cross_offset, pos);
+
+        pos += main_len + gap.num;
+        child = child->next_sibling;
+    }
+}
+
+void ll_obj_update_layout(ll_obj_t *obj)
+{
+    if(obj == NULL) return;
+    ll_obj_t *child = obj->first_child;
+    while(child)
+    {
+        ll_style_value_t layout = ll_obj_get_style_prop(child, LL_PART_MAIN, LL_STYLE_PROP_LAYOUT);
+        if(layout.num == LL_LAYOUT_FLEX) ll_obj_layout_flex(child);
+        child = child->next_sibling;
+    }
+}
+
 
 
 

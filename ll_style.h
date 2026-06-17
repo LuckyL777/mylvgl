@@ -75,15 +75,18 @@ typedef enum {
     LL_LAYOUT_NONE = 0,
     LL_LAYOUT_FLEX
 } ll_layout_t;
+
 typedef enum {
     LL_FLEX_FLOW_ROW = 0,
     LL_FLEX_FLOW_COLUMN
 } ll_flex_flow_t;
+
 typedef enum {
     LL_FLEX_PLACE_START = 0,
     LL_FLEX_PLACE_CENTER,
     LL_FLEX_PLACE_END,
-    LL_FLEX_PLACE_SPACE_BETWEEN
+    LL_FLEX_PLACE_SPACE_BETWEEN,
+    LL_FLEX_PLACE_STRETCH
 } ll_flex_place_t;
 
 

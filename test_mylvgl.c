@@ -55,8 +55,35 @@ int main ()
     ll_btn_t *btn1 = ll_btn_create(root, "click me1", &ll_font_builtin, 100, 50);
     ll_obj_add_event_cb(&btn1->obj, ll_btn_click_cb, LL_EVENT_CLICKED, NULL);
 
-
     ll_style_t style_root, style_btn_default, style_btn_pressed, style_label;
+
+    ll_style_t style_flex;
+    ll_style_init(&style_flex);
+
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_CENTER});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
+
+    ll_obj_t *container = ll_obj_create(root);
+    ll_obj_add_style(container, &style_flex, LL_SELECTOR(LL_STATE_DEFAULT,  LL_PART_MAIN));
+    ll_obj_set_size(container, 400, 100);
+    ll_obj_set_pos(container, 200, 190);
+
+    ll_btn_t *btn_a = ll_btn_create(container, "A", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_b = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_c = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
+    ll_obj_add_style(&btn_a->obj, &style_btn_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_a->obj, &style_btn_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_b->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_b->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_c->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_c->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+
+
+
     ll_style_init(&style_root);
     ll_style_init(&style_btn_default);
     ll_style_init(&style_btn_pressed);
