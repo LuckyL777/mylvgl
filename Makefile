@@ -19,7 +19,9 @@ SRCS = test_mylvgl.c \
        ll_timer.c \
        ll_style.c \
        ll_anim.c \
-       ll_mask_circle.c
+       ll_mask_circle.c \
+       ll_draw_img.c \
+       test_icon.c
 
 OBJS = $(SRCS:%.c=build/%.o)
 

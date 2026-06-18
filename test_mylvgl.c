@@ -5,11 +5,14 @@
 #include "ll_font.h"
 #include "ll_btn.h"
 #include "ll_disp.h"
-#include "ll_draw_buf.h" 
+#include "ll_draw_buf.h"
 #include "ll_style.h"
 #include "ll_timer.h"
 #include "ll_anim.h"
 #include "ll_indev.h"
+#include "ll_img.h"
+
+extern const ll_img_dsc_t test_icon;
 
 #include <stdio.h>
 #include <time.h>
@@ -123,6 +126,12 @@ int main ()
     ll_obj_set_size(root, disp.vinfo.xres, disp.vinfo.yres);
 
     ll_render_obj(root, &disp);
+
+    // 绘制测试图片
+    ll_area_t full_screen;
+    ll_area_set(&full_screen, 0, 0, disp.vinfo.xres - 1, disp.vinfo.yres - 1);
+    ll_draw_img(disp.draw_buf, disp.line_bytes, &test_icon, 350, 100, &full_screen);
+
     // 初始渲染写满所有 fb buffer
     for(int i = 0; i < LL_BUF_MODE; i++) {
         ll_disp_flush_full(&disp, disp.draw_buf);
