@@ -66,11 +66,13 @@ int main ()
     ll_style_t style_flex;
     ll_style_init(&style_flex);
 
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_CENTER});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_STRETCH});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_BOTTOM, (ll_style_value_t){.num = 0});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_TOP, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
 
     ll_obj_t *container = ll_obj_create(root);
@@ -81,6 +83,8 @@ int main ()
     ll_btn_t *btn_a = ll_btn_create(container, "A", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_b = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_c = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
+    
+
     ll_obj_add_style(&btn_a->obj, &style_btn_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&btn_a->obj, &style_btn_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
     ll_obj_add_style(&btn_b->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
@@ -127,6 +131,9 @@ int main ()
     ll_obj_set_pos(&label->obj, 200, 200);
     ll_obj_set_pos(root, 0, 0);
     ll_obj_set_size(root, disp.vinfo.xres, disp.vinfo.yres);
+
+
+
 
     ll_render_obj(root, &disp);
 

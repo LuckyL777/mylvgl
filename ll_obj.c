@@ -3,6 +3,9 @@
 #include "ll_area.h"
 #include "ll_disp.h"
 #include "ll_style.h"
+#include <stdio.h>
+
+
 
 extern void ll_draw_rect_fill(uint8_t *fb, int line_bytes,const ll_area_t *area, ll_color_t color, uint8_t opa, const ll_area_t * clip);
 extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, const ll_area_t *clip);
@@ -344,10 +347,6 @@ void ll_obj_remove_style(ll_obj_t *obj, ll_style_t *style, uint32_t selector)
     }
 }
 
-
-
-
-
 void ll_obj_layout_flex(ll_obj_t *obj)
 {
     if(obj == NULL) return;
@@ -357,6 +356,10 @@ void ll_obj_layout_flex(ll_obj_t *obj)
     ll_style_value_t main_place = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_MAIN_PLACE);
     ll_style_value_t cross_place = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_CROSS_PLACE);
     ll_style_value_t gap = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_FLEX_GAP);
+    ll_style_value_t pad_top = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_PAD_TOP);
+    ll_style_value_t pad_bottom = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_PAD_BOTTOM);
+    ll_style_value_t pad_left = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_PAD_LEFT);
+    ll_style_value_t pad_right = ll_obj_get_style_prop(obj, LL_PART_MAIN, LL_STYLE_PROP_PAD_RIGHT);
     // 1. 遍历子对象，收集 size，计算总长度
     uint16_t total_main = 0;  // 子对象主轴总长度
     uint16_t count = 0;
@@ -378,7 +381,7 @@ void ll_obj_layout_flex(ll_obj_t *obj)
     // 2. 计算主轴起始偏移
     uint16_t parent_w = obj->coords.end_x - obj->coords.start_x + 1;
     uint16_t parent_h = obj->coords.end_y - obj->coords.start_y + 1;
-    uint16_t main_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_w : parent_h;
+    uint16_t main_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_w - pad_left.num - pad_right.num : parent_h - pad_top.num - pad_bottom.num;
     uint16_t main_offset = 0;
     switch(main_place.num) {
         case LL_FLEX_PLACE_START: main_offset = 0; break;
@@ -395,6 +398,7 @@ void ll_obj_layout_flex(ll_obj_t *obj)
     {
         gap.num = (main_size - (total_main)) / (count - 1);
     }
+    main_offset +=  (flow.num == LL_FLEX_FLOW_ROW) ? pad_left.num : pad_top.num;
     // 3. 遍历子对象，设置位置
     uint16_t pos = main_offset;
     child = obj->first_child;
@@ -403,7 +407,7 @@ void ll_obj_layout_flex(ll_obj_t *obj)
         uint16_t h = child->coords.end_y - child->coords.start_y + 1;
         uint16_t main_len = (flow.num == LL_FLEX_FLOW_ROW) ? w : h;
         uint16_t cross_len = (flow.num == LL_FLEX_FLOW_ROW) ? h : w;
-        uint16_t cross_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_h : parent_w;
+        uint16_t cross_size = (flow.num == LL_FLEX_FLOW_ROW) ? parent_h - pad_top.num - pad_bottom.num : parent_w - pad_left.num - pad_right.num;
         uint16_t cross_offset = 0;
         switch(cross_place.num) { 
             case LL_FLEX_PLACE_START: cross_offset = 0; break;
@@ -414,8 +418,18 @@ void ll_obj_layout_flex(ll_obj_t *obj)
                 cross_offset = 0; 
             } break;
             case LL_FLEX_PLACE_END: cross_offset = (cross_len < cross_size) ? cross_size - cross_len : 0; break;
-            case LL_FLEX_PLACE_STRETCH: cross_offset = 0; /* TODO: 拉伸 */ break;
+            case LL_FLEX_PLACE_STRETCH: {
+                cross_offset = 0;
+                if(flow.num == LL_FLEX_FLOW_ROW)
+                    child->coords.end_y = parent_h - pad_bottom.num - 1;
+                else
+                    child->coords.end_x = parent_w - pad_right.num - 1;
+                ll_obj_invalidate(child);
+
+            };break;
         }
+        cross_offset +=  (flow.num == LL_FLEX_FLOW_ROW) ? pad_top.num : pad_left.num;
+
         if(flow.num == LL_FLEX_FLOW_ROW)
             ll_obj_set_pos(child, pos, cross_offset);
         else

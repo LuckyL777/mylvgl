@@ -1,6 +1,5 @@
 #include "ll_img.h"
 #include "ll_mem.h"
-#include "ll_color.h"
 #include "string.h"
 
 
