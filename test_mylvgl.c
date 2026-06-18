@@ -57,6 +57,9 @@ int main ()
     ll_obj_add_event_cb(&btn->obj, ll_btn_click_cb, LL_EVENT_CLICKED, NULL);
     ll_btn_t *btn1 = ll_btn_create(root, "click me1", &ll_font_builtin, 100, 50);
     ll_obj_add_event_cb(&btn1->obj, ll_btn_click_cb, LL_EVENT_CLICKED, NULL);
+    
+    ll_img_t *icon = ll_img_create(&btn->obj, &test_icon);
+    ll_obj_set_pos(&icon->obj, 180, 40);
 
     ll_style_t style_root, style_btn_default, style_btn_pressed, style_label;
 
@@ -126,11 +129,6 @@ int main ()
     ll_obj_set_size(root, disp.vinfo.xres, disp.vinfo.yres);
 
     ll_render_obj(root, &disp);
-
-    // 绘制测试图片
-    ll_area_t full_screen;
-    ll_area_set(&full_screen, 0, 0, disp.vinfo.xres - 1, disp.vinfo.yres - 1);
-    ll_draw_img(disp.draw_buf, disp.line_bytes, &test_icon, 350, 100, &full_screen);
 
     // 初始渲染写满所有 fb buffer
     for(int i = 0; i < LL_BUF_MODE; i++) {

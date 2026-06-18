@@ -10,17 +10,18 @@ static void ll_render_obj_clip(ll_obj_t *obj, uint8_t *draw_buf, int line_bytes,
     
     ll_area_t obj_screen;
     ll_obj_get_screen_coords(obj, &obj_screen);
-    if(ll_area_is_overlap(&obj_screen, area)){
-        if(obj->draw_cb != NULL)
-            {
-                ll_area_intersect(&obj_screen, &obj_screen, area);
-                obj->draw_cb(obj, draw_buf, line_bytes, &obj_screen);
-            }
-    }
+
+    ll_area_t clipped_area;
+    if(!ll_area_intersect_safe(&clipped_area, &obj_screen, area))
+        return;
+
+    if(obj->draw_cb != NULL)
+        obj->draw_cb(obj, draw_buf, line_bytes, &clipped_area);
+    
     ll_obj_t *child = obj->first_child;
     while(child)
     {
-        ll_render_obj_clip(child, draw_buf, line_bytes, area);
+        ll_render_obj_clip(child, draw_buf, line_bytes, &clipped_area);
         child = child->next_sibling;
     }
 }
