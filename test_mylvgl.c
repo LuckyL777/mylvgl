@@ -66,7 +66,7 @@ int main ()
     ll_style_t style_flex;
     ll_style_init(&style_flex);
 
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
@@ -145,7 +145,7 @@ int main ()
     ll_disp_clear_inv(&disp);
 
     ll_timer_create(100, false, ll_timer_cb_test, &label->obj);
-    ll_anim_create(0, 200, 1000, ll_anim_cb_test, btn);
+    ll_anim_create(0, 400, 1500,LL_EASING_EASE_IN_OUT, ll_anim_cb_test, btn);
 
     struct timespec fps_ts;
     clock_gettime(CLOCK_MONOTONIC, &fps_ts);

@@ -5,7 +5,22 @@
 
 static ll_ll_node_t *head = NULL;
 
-ll_anim_t * ll_anim_create(int32_t start_val, int32_t end_val, uint32_t duration_ms, ll_anim_cb_t cb, void *user_data)
+
+static uint32_t apply_easing(uint32_t t, ll_easing_t easing) {
+    switch(easing) {
+        case LL_EASING_EASE_IN:    return (t * t) / 1024;
+        case LL_EASING_EASE_OUT:   return t * (2048 - t) / 1024;
+        case LL_EASING_EASE_IN_OUT:
+            // 修正分段跳跃问题：前半段映射到 [0, 512]，后半段对称
+            if (t < 512)
+                return (t * t) / 512;
+            else
+                return 1024 - ((1024 - t) * (1024 - t)) / 512;
+        default: return t;
+    }
+}
+
+ll_anim_t * ll_anim_create(int32_t start_val, int32_t end_val, uint32_t duration_ms, ll_easing_t easing, ll_anim_cb_t cb, void *user_data)
 {
     ll_anim_t *anim = ll_alloc(sizeof(ll_anim_t));
     if(anim == NULL){
@@ -17,6 +32,7 @@ ll_anim_t * ll_anim_create(int32_t start_val, int32_t end_val, uint32_t duration
     anim->current_val_x = start_val;
     anim->duration_ms = duration_ms;
     anim->elapsed_ms = 0;
+    anim->easing = easing;
     anim->cb = cb;
     anim->user_data = user_data;
     ll_ll_insert_tail(&head,&anim->node);
@@ -56,7 +72,9 @@ void ll_anim_handle()
         if(anim->elapsed_ms <= anim->duration_ms){
             anim->elapsed_ms += dt;
             anim->previous_val_x = anim->current_val_x;
-            anim->current_val_x = anim->start_val + (anim->end_val - anim->start_val) * anim->elapsed_ms / anim->duration_ms;
+            uint32_t t = anim->elapsed_ms * 1024 / anim->duration_ms;
+            t = apply_easing(t, anim->easing);
+            anim->current_val_x = (anim->start_val + (anim->end_val - anim->start_val) * t )>> 10;
             anim->cb(anim, anim->user_data);
         }else{
             anim->current_val_x = anim->end_val;
