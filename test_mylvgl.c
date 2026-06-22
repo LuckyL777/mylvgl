@@ -70,7 +70,7 @@ int main ()
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_STRETCH});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_CENTER});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_BOTTOM, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_TOP, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
@@ -84,6 +84,8 @@ int main ()
     ll_btn_t *btn_b = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_c = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
     
+    container->flags |= LL_OBJ_FLAG_SCROLLABLE;
+    container->flags |= LL_OBJ_FLAG_CLICKABLE;
 
     ll_obj_add_style(&btn_a->obj, &style_btn_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&btn_a->obj, &style_btn_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
@@ -99,7 +101,7 @@ int main ()
     ll_style_init(&style_btn_pressed);
     ll_style_init(&style_label);
 
-    ll_style_set_prop(&style_root, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
+    ll_style_set_prop(&style_root, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_YELLOW});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GRAY});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
     ll_style_set_prop(&style_label, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});

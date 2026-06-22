@@ -7,6 +7,9 @@
 typedef struct ll_indev{
     ll_hal_indev_t hal_indev;
     ll_obj_t *press_obj;
+    uint16_t start_x;
+    uint16_t start_y;
+    uint8_t scrolling;
 }ll_indev_t;
 
 void ll_indev_init(ll_indev_t *indev);

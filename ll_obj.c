@@ -46,6 +46,8 @@ ll_obj_t *ll_obj_create(ll_obj_t *parent){
     obj->coords.start_y = 0;
     obj->coords.end_x = 0;
     obj->coords.end_y = 0;
+    obj->scroll.x = 0;
+    obj->scroll.y = 0;
     if(parent != NULL)
     {
         if(parent->first_child == NULL)
@@ -114,10 +116,12 @@ void ll_obj_get_screen_coords(ll_obj_t *obj, ll_area_t *screen)
     ll_obj_t *current = obj->parent;
     while(current != NULL)
     {
-        screen->start_x += current->coords.start_x;
-        screen->start_y += current->coords.start_y;
-        screen->end_x += current->coords.start_x;
-        screen->end_y += current->coords.start_y;
+        int32_t off_x = (int32_t)current->coords.start_x - current->scroll.x;
+        int32_t off_y = (int32_t)current->coords.start_y - current->scroll.y;
+        screen->start_x += off_x;
+        screen->start_y += off_y;
+        screen->end_x += off_x;
+        screen->end_y += off_y;
         current = current->parent;
     }
 
@@ -453,5 +457,12 @@ void ll_obj_update_layout(ll_obj_t *obj)
 }
 
 
+void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy)
+{
+    if(obj == NULL) return;
+    obj->scroll.x += dx;
+    obj->scroll.y += dy;
+    ll_obj_invalidate(obj);
+}
 
 

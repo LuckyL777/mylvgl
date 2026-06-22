@@ -16,17 +16,18 @@ typedef void (*ll_event_cb_t)(struct ll_obj *obj, struct ll_event *event);
 //typedef void (*ll_event_cb_t)(struct ll_event *event);
 typedef void (*ll_draw_cb_t)(struct ll_obj *obj, uint8_t *fb, int line_bytes, const ll_area_t *clip);
 
- #define LL_STATE_DEFAULT   0x0000
- #define LL_STATE_PRESSED   0x0001
- #define LL_STATE_FOCUSED   0x0002
- #define LL_STATE_CHECKED   0x0004
- #define LL_STATE_DISABLED  0x0008
- #define LL_STATE_USER_1    0x0010
+#define LL_STATE_DEFAULT   0x0000
+#define LL_STATE_PRESSED   0x0001
+#define LL_STATE_FOCUSED   0x0002
+#define LL_STATE_CHECKED   0x0004
+#define LL_STATE_DISABLED  0x0008
+#define LL_STATE_USER_1    0x0010
 
 #define LL_OBJ_FLAG_CLICKABLE    0x01  // 可接收输入事件
 #define LL_OBJ_FLAG_EVENT_BUBBLE 0x02  // 事件冒泡到 parent
 #define LL_OBJ_FLAG_HIDDEN       0x04  // 不可见，跳过渲染
 #define LL_OBJ_FLAG_CHECKABLE    0x08  // 可切换 CHECKED 状态
+#define LL_OBJ_FLAG_SCROLLABLE   0x10  // 可滚动
 
 
 
@@ -62,6 +63,11 @@ typedef struct ll_event_dsc {
     ll_event_code_t filter;  // 只接收匹配此事件码的事件
 } ll_event_dsc_t;
   
+typedef struct {
+    int16_t x;
+    int16_t y;
+} ll_scroll_t;
+
 
 
 /* ===== 基对象 ===== */
@@ -74,6 +80,7 @@ typedef struct ll_obj{
     uint8_t style_cnt;
     ll_draw_cb_t draw_cb;
     ll_state_t state;
+    ll_scroll_t scroll;
     uint8_t flags;
     ll_event_dsc_t event_dsc[LL_EVENT_MAX_CB];
     uint8_t event_dsc_count;
@@ -104,5 +111,7 @@ ll_state_t ll_obj_get_state(const ll_obj_t *obj);
 void ll_obj_add_event_cb(ll_obj_t *obj, ll_event_cb_t cb,
                            ll_event_code_t filter, void *user_data);
 void ll_event_send(ll_obj_t *obj, ll_event_code_t code, void *param);
+
+void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy);
 
 #endif
