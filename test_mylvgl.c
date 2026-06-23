@@ -84,6 +84,8 @@ int main ()
     ll_btn_t *btn_b = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_c = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
     
+    root->flags |= LL_OBJ_FLAG_SCROLLABLE;
+    root->flags |= LL_OBJ_FLAG_CLICKABLE;
     container->flags |= LL_OBJ_FLAG_SCROLLABLE;
     container->flags |= LL_OBJ_FLAG_CLICKABLE;
 
@@ -147,7 +149,7 @@ int main ()
     ll_disp_clear_inv(&disp);
 
     ll_timer_create(100, false, ll_timer_cb_test, &label->obj);
-    ll_anim_create(0, 400, 1500,LL_EASING_EASE_IN_OUT, ll_anim_cb_test, btn);
+    ll_anim_create(0, 400, 1000,LL_EASING_EASE_OUT, ll_anim_cb_test, btn);
 
     struct timespec fps_ts;
     clock_gettime(CLOCK_MONOTONIC, &fps_ts);

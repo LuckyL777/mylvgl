@@ -4,6 +4,9 @@
 #include "ll_obj.h"
 #include "ll_hal_indev.h"
 
+#define SWIPE_ACCURACY 1
+
+
 typedef struct ll_indev{
     ll_hal_indev_t hal_indev;
     ll_obj_t *press_obj;

@@ -68,7 +68,7 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
         }else{//持续按下对象
             int16_t dx = indev->hal_indev.x - indev->start_x;
             int16_t dy = indev->hal_indev.y - indev->start_y;
-            if(abs(dx) > 5 || abs(dy) > 5)
+            if(abs(dx) > SWIPE_ACCURACY || abs(dy) > SWIPE_ACCURACY)
             {
                 indev->scrolling = 1;
                 ll_obj_t *screen = find_scrollable(indev->press_obj);

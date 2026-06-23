@@ -7,7 +7,7 @@
 static void ll_render_obj_clip(ll_obj_t *obj, uint8_t *draw_buf, int line_bytes, ll_area_t *area)
 {
     if(obj == NULL) return;
-    
+
     ll_area_t obj_screen;
     ll_obj_get_screen_coords(obj, &obj_screen);
 

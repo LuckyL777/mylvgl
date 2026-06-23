@@ -127,7 +127,7 @@ void ll_obj_get_screen_coords(ll_obj_t *obj, ll_area_t *screen)
 
 }
 
-void ll_obj_set_pos(ll_obj_t *obj,uint16_t x,uint16_t y)
+void ll_obj_set_pos(ll_obj_t *obj,int16_t x,int16_t y)
 {
     if(obj == NULL){
         return;

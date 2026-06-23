@@ -93,7 +93,7 @@ ll_obj_t *ll_obj_create(ll_obj_t *parent);
 
 void ll_obj_del(ll_obj_t *obj);
 
-void ll_obj_set_pos(ll_obj_t *obj,uint16_t x,uint16_t y);
+void ll_obj_set_pos(ll_obj_t *obj,int16_t x,int16_t y);
 
 void ll_obj_set_size(ll_obj_t *obj,uint16_t w,uint16_t h); 
 

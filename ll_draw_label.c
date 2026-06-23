@@ -4,10 +4,10 @@
 
 
 
-void ll_draw_label(uint8_t *fb, int line_bytes, const ll_font_t *font, const char *text, uint16_t x, uint16_t y, ll_color_t color, const ll_area_t *clip)
+void ll_draw_label(uint8_t *fb, int line_bytes, const ll_font_t *font, const char *text, int16_t x, int16_t y, ll_color_t color, const ll_area_t *clip)
 {
     ll_area_t clipped = *clip;
-    uint16_t cur_x = x;
+    int16_t cur_x = x;
     for(const char *c = text; *c != '\0'; c++)
     {
         uint16_t char_off = (*c - font->first)*font->char_w*font->char_h/8;

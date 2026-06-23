@@ -21,11 +21,11 @@ void ll_draw_img(uint8_t *db, int line_bytes, const ll_img_dsc_t *img,
 
     const uint32_t *pixels = (const uint32_t *)img->data;
 
-    for(uint16_t cy = clipped.start_y; cy <= clipped.end_y; cy++) {
-        for(uint16_t cx = clipped.start_x; cx <= clipped.end_x; cx++) {
+    for(int16_t cy = clipped.start_y; cy <= clipped.end_y; cy++) {
+        for(int16_t cx = clipped.start_x; cx <= clipped.end_x; cx++) {
             // 图片内坐标
-            uint16_t ix = cx - x;
-            uint16_t iy = cy - y;
+            int16_t ix = cx - x;
+            int16_t iy = cy - y;
 
             uint32_t pixel = pixels[iy * img->header.w + ix];
             uint8_t a = (pixel >> 24) & 0xFF;

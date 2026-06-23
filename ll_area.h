@@ -5,14 +5,14 @@
 #include <stdbool.h>
 
 typedef struct ll_area{
-    uint16_t start_x;
-    uint16_t start_y;
-    uint16_t end_x;
-    uint16_t end_y;
+    int16_t start_x;
+    int16_t start_y;
+    int16_t end_x;
+    int16_t end_y;
 }ll_area_t;
 
 
-static inline void ll_area_set(ll_area_t *area,uint16_t start_x,uint16_t start_y,uint16_t end_x,uint16_t end_y)
+static inline void ll_area_set(ll_area_t *area,int16_t start_x,int16_t start_y,int16_t end_x,int16_t end_y)
 {
     area->start_x = start_x;
     area->start_y = start_y;
@@ -49,7 +49,7 @@ static inline void ll_area_set_height(ll_area_t *area,uint16_t height)
     area->end_y = area->start_y + height - 1;
 }
 
-static inline void ll_area_set_pos(ll_area_t *area,uint16_t x,uint16_t y)
+static inline void ll_area_set_pos(ll_area_t *area,int16_t x,int16_t y)
 {
     uint16_t w = area->end_x - area->start_x + 1;
     uint16_t h = area->end_y - area->start_y + 1;
@@ -60,7 +60,7 @@ static inline void ll_area_set_pos(ll_area_t *area,uint16_t x,uint16_t y)
 }
 
 
-static inline void ll_area_move(ll_area_t *area,uint16_t dx,uint16_t dy)      
+static inline void ll_area_move(ll_area_t *area,int16_t dx,int16_t dy)      
 {
     area->start_x += dx;
     area->start_y += dy;
@@ -68,7 +68,7 @@ static inline void ll_area_move(ll_area_t *area,uint16_t dx,uint16_t dy)
     area->end_y += dy;
 }
 
-static inline bool ll_area_is_point_in(const ll_area_t *area,uint16_t x,uint16_t y)
+static inline bool ll_area_is_point_in(const ll_area_t *area,int16_t x,int16_t y)
 {
     return (x >= area->start_x && x <= area->end_x &&
             y >= area->start_y && y <= area->end_y);
@@ -129,7 +129,7 @@ static inline bool ll_area_intersect_safe(ll_area_t *result,const ll_area_t *are
 
 
 
-static inline void ll_area_set_center(ll_area_t *area,uint16_t x,uint16_t y)
+static inline void ll_area_set_center(ll_area_t *area,int16_t x,int16_t y)
 {
     uint16_t w = area->end_x - area->start_x + 1;
     uint16_t h = area->end_y - area->start_y + 1;

@@ -5,7 +5,7 @@
 #include <string.h>
 
 extern void ll_draw_label(uint8_t *fb, int line_bytes, const ll_font_t *font,
-                            const char *text, uint16_t x, uint16_t y, ll_color_t color, const ll_area_t * clip);
+                            const char *text, int16_t x, int16_t y, ll_color_t color, const ll_area_t * clip);
 
                             
 static void ll_label_draw(ll_obj_t *obj, uint8_t *fb, int line_bytes, const 
