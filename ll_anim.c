@@ -50,14 +50,15 @@ void ll_anim_del(ll_anim_t *anim)
 
 void ll_anim_handle()
 {
-    if(head == NULL){
-        return;
-    }  
     static uint32_t last_handle_ms= 0;
     ll_ll_node_t *node = head;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     uint32_t now_ms = ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+    if(head == NULL){
+        last_handle_ms = now_ms;
+        return;
+    }  
     if(last_handle_ms== 0){
         last_handle_ms = now_ms;
         return;
@@ -71,10 +72,13 @@ void ll_anim_handle()
         ll_ll_node_t *next_node = node->next;
         if(anim->elapsed_ms <= anim->duration_ms){
             anim->elapsed_ms += dt;
+    //   if(anim->elapsed_ms > anim->duration_ms)
+    //   anim->elapsed_ms = anim->duration_ms;
             anim->previous_val_x = anim->current_val_x;
             uint32_t t = anim->elapsed_ms * 1024 / anim->duration_ms;
+            if(t > 1024) t = 1024;           // clamp t，不 clamp elapsed_ms
             t = apply_easing(t, anim->easing);
-            anim->current_val_x = (anim->start_val + (anim->end_val - anim->start_val) * t )>> 10;
+            anim->current_val_x = anim->start_val + ((anim->end_val - anim->start_val) * t >> 10);
             anim->cb(anim, anim->user_data);
         }else{
             anim->current_val_x = anim->end_val;

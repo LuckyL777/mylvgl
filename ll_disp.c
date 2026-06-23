@@ -137,6 +137,7 @@ void ll_disp_inv_area(ll_disp_t *disp, const ll_area_t *area)
     if(disp == NULL || area == NULL){
         return;
     }
+    printf("inv_area: (%d,%d)-(%d,%d)\n", area->start_x, area->start_y, area->end_x, area->end_y);
     ll_area_t front_area;
     ll_area_set(&front_area, 0, 0, disp->vinfo.xres - 1, disp->vinfo.yres - 1);
     if(ll_area_is_disjoint(&front_area, area))

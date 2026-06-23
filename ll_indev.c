@@ -1,9 +1,23 @@
 #include "ll_indev.h"
 #include "ll_area.h"
 #include "ll_obj.h"
+#include "ll_anim.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 
+static void bounce_cb_x(ll_anim_t *anim, void *user_data) {
+    ll_obj_t *obj = user_data;
+    printf("bounce_x: %d -> %d\n", obj->scroll.x, (int16_t)anim->current_val_x);
+    obj->scroll.x = anim->current_val_x;
+    ll_obj_invalidate(obj);
+}
+static void bounce_cb_y(ll_anim_t *anim, void *user_data) {
+    ll_obj_t *obj = user_data;
+    printf("bounce_y: %d -> %d\n", obj->scroll.y, (int16_t)anim->current_val_x);
+    obj->scroll.y = anim->current_val_x;
+    ll_obj_invalidate(obj);
+} 
 
 static ll_obj_t *find_clickable(ll_obj_t *obj, uint16_t x, uint16_t y)
 {
@@ -62,6 +76,7 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
                 indev->start_x = indev->hal_indev.x;
                 indev->start_y = indev->hal_indev.y;
                 indev->scrolling = 0;
+                indev->scroll_dir = 0;
                 ll_obj_add_state(hit, LL_STATE_PRESSED);
                 ll_event_send(hit, LL_EVENT_PRESSED,NULL);
             }
@@ -71,9 +86,21 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
             if(abs(dx) > SWIPE_ACCURACY || abs(dy) > SWIPE_ACCURACY)
             {
                 indev->scrolling = 1;
-                ll_obj_t *screen = find_scrollable(indev->press_obj);
-                if(screen != NULL) {
-                    ll_obj_scroll_by(screen, -dx, -dy);
+                ll_obj_t *scroller = find_scrollable(indev->press_obj);
+                if(scroller != NULL) {
+                    if(indev->scroll_dir == 0)
+                    {
+                        indev->scroll_dir = (abs(dy) >= abs(dx)) ? 1 : 2;
+                    }
+                    if(indev->scroll_dir == 1)
+                    {
+                        printf("scroll Y: dy=%d scroll.y=%d\n", -dy, scroller->scroll.y);
+                        ll_obj_scroll_by(scroller, 0, -dy);
+                    }else if(indev->scroll_dir == 2)
+                    {
+                        printf("scroll X: dx=%d scroll.x=%d\n", -dx, scroller->scroll.x);
+                        ll_obj_scroll_by(scroller, -dx, 0);
+                    }
                     indev->start_x = indev->hal_indev.x;    
                     indev->start_y = indev->hal_indev.y;
                 }
@@ -88,6 +115,37 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
             if(!indev->scrolling)
             {
                 ll_event_send(indev->press_obj, LL_EVENT_CLICKED,NULL);
+            }else{
+                ll_obj_t *scroller = find_scrollable(indev->press_obj);
+                if(scroller != NULL) {
+                    int16_t continer_h = scroller->coords.end_y - scroller->coords.start_y + 1;
+                    int16_t continer_w = scroller->coords.end_x - scroller->coords.start_x + 1;
+                    int16_t max_y = ll_obj_get_content_height(scroller) - continer_h;
+                    int16_t max_x = ll_obj_get_content_width(scroller) - continer_w;
+                    if(max_y < 0 ) max_y = 0;
+                    if(max_x < 0 ) max_x = 0;
+                    printf("release: scroll.y=%d scroll.x=%d max_y=%d max_x=%d\n",
+                           scroller->scroll.y, scroller->scroll.x, max_y, max_x);
+                    if(indev->scroll_dir == 1)
+                    {
+                        if(scroller->scroll.y < 0 || scroller->scroll.y > max_y)
+                        {
+                            int16_t target = scroller->scroll.y < 0 ? 0 : max_y;
+                            printf("bounce_y triggered: %d -> %d\n", scroller->scroll.y, target);
+                            indev->bounce_anim_y = ll_anim_create(scroller->scroll.y, target, REBOUND_DURATIONS_MS, LL_EASING_EASE_OUT, bounce_cb_y, scroller);
+                        }else{
+
+                        }
+                    }else if(indev->scroll_dir == 2){
+                        if(scroller->scroll.x < 0 || scroller->scroll.x > max_x)
+                        {
+                         int16_t target = scroller->scroll.x < 0 ? 0 : max_x;
+                            indev->bounce_anim_x = ll_anim_create(scroller->scroll.x, target, REBOUND_DURATIONS_MS, LL_EASING_EASE_OUT, bounce_cb_x, scroller);
+                        }else{
+
+                        }
+                    }
+                }
             }
             indev->press_obj = NULL;
             indev->scrolling = 0;

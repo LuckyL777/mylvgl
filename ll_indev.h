@@ -3,8 +3,11 @@
 
 #include "ll_obj.h"
 #include "ll_hal_indev.h"
+#include "ll_anim.h"
 
-#define SWIPE_ACCURACY 1
+
+
+#define SWIPE_ACCURACY 5
 
 
 typedef struct ll_indev{
@@ -13,6 +16,10 @@ typedef struct ll_indev{
     uint16_t start_x;
     uint16_t start_y;
     uint8_t scrolling;
+    uint8_t scroll_dir;
+    ll_anim_t *bounce_anim_x;
+    ll_anim_t *bounce_anim_y;
+
 }ll_indev_t;
 
 void ll_indev_init(ll_indev_t *indev);

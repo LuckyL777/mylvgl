@@ -8,6 +8,7 @@
 #include <stdbool.h>
 
 #define LL_EVENT_MAX_CB 16
+#define DAMPING_FACTOR  10
 
 typedef uint16_t ll_state_t;
 
@@ -101,6 +102,14 @@ void ll_obj_invalidate(ll_obj_t *obj);
 
 void ll_obj_get_screen_coords(ll_obj_t *obj,ll_area_t *screen_coords);
 
+int16_t ll_obj_get_content_height(ll_obj_t *obj);
+int16_t ll_obj_get_content_width(ll_obj_t *obj);
+
+//滚动处理
+void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy);
+
+
+
 //事件处理
 void ll_obj_add_state(ll_obj_t *obj, ll_state_t state);
 void ll_obj_clear_state(ll_obj_t *obj, ll_state_t state);
@@ -112,6 +121,5 @@ void ll_obj_add_event_cb(ll_obj_t *obj, ll_event_cb_t cb,
                            ll_event_code_t filter, void *user_data);
 void ll_event_send(ll_obj_t *obj, ll_event_code_t code, void *param);
 
-void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy);
 
 #endif

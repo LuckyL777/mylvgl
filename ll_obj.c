@@ -132,6 +132,10 @@ void ll_obj_set_pos(ll_obj_t *obj,int16_t x,int16_t y)
     if(obj == NULL){
         return;
     }
+    int16_t cur_x = obj->coords.start_x;
+    int16_t cur_y = obj->coords.start_y;
+    if(x == cur_x && y == cur_y) return;
+
    ll_area_t old;
    ll_obj_get_screen_coords(obj, &old);
    ll_area_set_pos(&obj->coords, x, y);
@@ -457,12 +461,67 @@ void ll_obj_update_layout(ll_obj_t *obj)
 }
 
 
+int16_t ll_obj_get_content_height(ll_obj_t *obj)
+{
+    if(obj == NULL || obj->first_child == NULL) return 0;
+    int16_t max_y = 0;
+    ll_obj_t *child = obj->first_child;
+    while(child) {
+        int16_t child_end = child->coords.end_y;
+        if(child_end > max_y) max_y = child_end;
+        child = child->next_sibling;
+    }
+    return max_y;
+}
+
+int16_t ll_obj_get_content_width(ll_obj_t *obj)
+{
+    if(obj == NULL || obj->first_child == NULL) return 0;
+    int16_t max_x = 0;
+    ll_obj_t *child = obj->first_child;
+    while(child) {
+        int16_t child_end = child->coords.end_x;
+        if(child_end > max_x) max_x = child_end;
+        child = child->next_sibling;
+    }
+    return max_x;
+}
+
 void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy)
 {
     if(obj == NULL) return;
+    int16_t content_h = ll_obj_get_content_height(obj);
+    int16_t container_h = obj->coords.end_y - obj->coords.start_y + 1;
+    int max_y = content_h - container_h;
+    if(max_y < 0) max_y = 0;
+
+    int16_t content_w = ll_obj_get_content_width(obj);
+    int16_t container_w = obj->coords.end_x - obj->coords.start_x + 1;
+    int max_x = content_w - container_w;
+    if(max_x < 0) max_x = 0;
+
+    int16_t new_y = obj->scroll.y + dy;
+    if(new_y < 0)
+    {
+        dy = dy / (1 + (-new_y)/DAMPING_FACTOR);
+    }else if(new_y > max_y) 
+    {
+        dy = dy / (1 + (new_y - max_y)/DAMPING_FACTOR);
+    }
+
+    int16_t new_x = obj->scroll.x + dx;
+    if(new_x < 0)
+    {
+        dx = dx / (1 + (-new_x)/DAMPING_FACTOR);
+    }else if(new_x > max_x) 
+    {
+        dx = dx / (1 + (new_x - max_x)/DAMPING_FACTOR);
+    }
+
     obj->scroll.x += dx;
     obj->scroll.y += dy;
     ll_obj_invalidate(obj);
 }
+
 
 

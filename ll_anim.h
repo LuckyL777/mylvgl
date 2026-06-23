@@ -4,6 +4,9 @@
 #include "ll_ll.h"
 #include <stdint.h>
 
+#define REBOUND_DURATIONS_MS 300
+
+
 struct ll_anim;
 typedef void (*ll_anim_cb_t)(struct ll_anim *anim, void *user_data);
 

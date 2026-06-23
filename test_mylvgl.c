@@ -108,7 +108,7 @@ int main ()
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
     ll_style_set_prop(&style_label, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 0});
-    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 3});
+    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 10});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
@@ -116,7 +116,7 @@ int main ()
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_SIDE, (ll_style_value_t){.num = LL_BORDER_SIDE_TOP | LL_BORDER_SIDE_LEFT});
-    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_SIDE, (ll_style_value_t){.num = LL_BORDER_SIDE_TOP});
+    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_SIDE, (ll_style_value_t){.num = LL_BORDER_SIDE_FULL});
 
 
 
@@ -149,7 +149,7 @@ int main ()
     ll_disp_clear_inv(&disp);
 
     ll_timer_create(100, false, ll_timer_cb_test, &label->obj);
-    ll_anim_create(0, 400, 1000,LL_EASING_EASE_OUT, ll_anim_cb_test, btn);
+    ll_anim_create(0, 400, 1000,LL_EASING_EASE_IN_OUT, ll_anim_cb_test, btn);
 
     struct timespec fps_ts;
     clock_gettime(CLOCK_MONOTONIC, &fps_ts);
@@ -161,6 +161,7 @@ int main ()
         ll_indev_process(&indev, root);
 
         if(disp.inv_p > 0) {
+            printf("render inv_p=%d\n", disp.inv_p);
             ll_disp_inv_join(&disp);
             ll_render_obj(root, &disp);
             ll_disp_present(&disp);
