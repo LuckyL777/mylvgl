@@ -161,7 +161,6 @@ int main ()
         ll_indev_process(&indev, root);
 
         if(disp.inv_p > 0) {
-            printf("render inv_p=%d\n", disp.inv_p);
             ll_disp_inv_join(&disp);
             ll_render_obj(root, &disp);
             ll_disp_present(&disp);
