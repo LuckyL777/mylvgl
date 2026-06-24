@@ -20,6 +20,14 @@ static ll_obj_t *find_clickable(ll_obj_t *obj, uint16_t x, uint16_t y)
 {
     if(obj == NULL) return NULL;
 
+    if(obj->flags & LL_OBJ_FLAG_SCROLLABLE) {                  
+       ll_area_t area;                                        
+       ll_obj_get_screen_coords(obj, &area);                  
+       if(!ll_area_is_point_in(&area, x, y)) {                
+            return NULL;                                       
+        }                                                      
+    }  
+    
     ll_obj_t *child = obj->first_child;
     while (child != NULL) {
         ll_obj_t *click = find_clickable(child, x, y);

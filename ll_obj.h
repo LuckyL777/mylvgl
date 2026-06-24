@@ -8,7 +8,7 @@
 #include <stdbool.h>
 
 #define LL_EVENT_MAX_CB 16
-#define DAMPING_FACTOR  10
+#define DAMPING_FACTOR  16
 
 typedef uint16_t ll_state_t;
 

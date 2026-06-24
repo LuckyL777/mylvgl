@@ -55,7 +55,7 @@ static inline bool ll_point_in_radius(int px, int py, int cx, int cy, int radius
     return (px - cx) * (px - cx) + (py - cy) * (py - cy) <= radius * radius;
 }
 
-//待优化：优化为行填充
+
 void ll_draw_fill_radius_no(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, const ll_area_t *clip)
 {
     ll_area_t clipped;
@@ -148,7 +148,6 @@ void ll_draw_fill_radius_no(uint8_t *db, int line_bytes, const ll_area_t *area, 
 
 
 
-//待优化：优化为行填充
 void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, const ll_area_t *clip)
 {
     ll_area_t clipped;
@@ -168,10 +167,15 @@ void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_
     int16_t cx_lr = area->end_x - radius;
     int16_t cy_lr = area->end_y - radius;
 
-     int16_t mid_x1 = cx_ul;
-     int16_t mid_y1 = cy_ul;
-     int16_t mid_x2 = cx_ll;
-     int16_t mid_y2 = cy_ll;
+    int16_t mid_x1 = cx_ul;
+    int16_t mid_y1 = cy_ul;
+    int16_t mid_x2 = cx_ll;
+    int16_t mid_y2 = cy_ll;
+
+    int16_t mid_xul = cx_ul > clipped.start_x ? cx_ul : clipped.start_x;
+    int16_t mid_xur = cx_ur < clipped.end_x ? cx_ur : clipped.end_x;
+    int16_t mid_xll = cx_ll > clipped.start_x ? cx_ll : clipped.start_x;
+    int16_t mid_xlr = cx_lr < clipped.end_x ? cx_lr : clipped.end_x;
 
     const ll_circle_t *ll_circle;
     ll_circle = ll_circle_get(radius);
@@ -200,8 +204,8 @@ void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_
                     continue;
                 }
             }
-
-            for(int16_t x = cx_ul; x <= cx_ur; x++)
+            
+            for(int16_t x = mid_xul; x <= mid_xur; x++)
             {
                 *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
             }
@@ -239,7 +243,7 @@ void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_
                 }
             }
 
-            for(int16_t x = cx_ul; x <= cx_ur; x++)
+            for(int16_t x = mid_xll; x <= mid_xlr; x++)
             {
                 *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
             }
@@ -370,7 +374,7 @@ void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_
     }
 }
 
-//待优化：优化为行填充
+
 void ll_draw_rect_border_bottom(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t radius, uint8_t width, const ll_area_t *clip)
 {
     radius += width;
@@ -652,6 +656,11 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
     int16_t mid_x2 = cx_ll;
     int16_t mid_y2 = cy_ll;
 
+    int16_t mid_xul = cx_ul > clipped.start_x ? cx_ul : clipped.start_x;
+    int16_t mid_xur = cx_ur < clipped.end_x ? cx_ur : clipped.end_x;
+    int16_t mid_xll = cx_ll > clipped.start_x ? cx_ll : clipped.start_x;
+    int16_t mid_xlr = cx_lr < clipped.end_x ? cx_lr : clipped.end_x;
+
     const ll_circle_t *ll_circle;
     ll_circle = ll_circle_get(radius);
 
@@ -669,8 +678,12 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
     int16_t x_edge_left_inner;
     int16_t x_edge_right;
     int16_t x_edge_right_inner;
-    int16_t end_x_left;
-    int16_t start_x_right;
+
+    int16_t mid_x_start_left = area->start_x > clipped.start_x ? area->start_x : clipped.start_x;
+    int16_t mid_x_end_left = area->start_x + width < clipped.end_x ? area->start_x + width : clipped.end_x + 1;
+    int16_t mid_x_start_right = area->end_x - width > clipped.start_x ? area->end_x - width : clipped.start_x - 1;
+    int16_t mid_x_end_right = area->end_x < clipped.end_x ? area->end_x : clipped.end_x;
+
     if(opa == 255) {
     for (int16_t y = clipped.start_y; y <= clipped.end_y; y++)
     {
@@ -730,7 +743,7 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
 
             if(y < area->start_y + width)
             {
-                for(int16_t x = cx_ul; x <= cx_ur; x++)
+                for(int16_t x = mid_xul; x <= mid_xur; x++)
                 {
                     *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
                 }
@@ -830,7 +843,7 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
 
             if(y > area->end_y - width)
             {
-                for(int16_t x = cx_ul; x <= cx_ur; x++)
+                for(int16_t x = mid_xll; x <= mid_xlr; x++)
                 {
                     *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
                 }
@@ -876,13 +889,11 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
                 }
             }
         }else{
-            end_x_left = area->start_x + width;
-            start_x_right = clipped.end_x - width;
-            for(int16_t x = area->start_x; x < end_x_left; x++)
+            for(int16_t x = mid_x_start_left; x < mid_x_end_left; x++)
             {
                 *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
             }
-            for(int16_t x = start_x_right + 1; x <= clipped.end_x; x++)
+            for(int16_t x = mid_x_start_right + 1; x <= mid_x_end_right; x++)
             {
                 *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
             }
@@ -949,7 +960,7 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
 
             if(y < area->start_y + width)
             {
-                for(int16_t x = cx_ul; x <= cx_ur; x++)
+                for(int16_t x = mid_xul; x <= mid_xur; x++)
                 {
                     uint32_t pixel = *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL);
                     pixel = ll_color_mix(color, pixel, opa);
@@ -1060,7 +1071,7 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
 
             if(y > area->end_y - width)
             {
-                for(int16_t x = cx_ul; x <= cx_ur; x++)
+                for(int16_t x = mid_xll; x <= mid_xlr; x++)
                 {
                     uint32_t pixel = *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL);
                     pixel = ll_color_mix(color, pixel, opa);
@@ -1114,15 +1125,13 @@ void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area
                 }
             }
         }else{
-            end_x_left = area->start_x + width;
-            start_x_right = clipped.end_x - width;
-            for(int16_t x = area->start_x; x < end_x_left; x++)
+            for(int16_t x = mid_x_start_left; x < mid_x_end_left; x++)
             {
                 uint32_t pixel = *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL);
                 pixel = ll_color_mix(color, pixel, opa);
                 *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = pixel;
             }
-            for(int16_t x = start_x_right + 1; x <= clipped.end_x; x++)
+            for(int16_t x = mid_x_start_right + 1; x <= mid_x_end_right; x++)
             {
                 uint32_t pixel = *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL);
                 pixel = ll_color_mix(color, pixel, opa);

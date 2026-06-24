@@ -59,7 +59,7 @@ int main ()
     ll_obj_add_event_cb(&btn1->obj, ll_btn_click_cb, LL_EVENT_CLICKED, NULL);
     
     ll_img_t *icon = ll_img_create(&btn->obj, &test_icon);
-    ll_obj_set_pos(&icon->obj, 180, 40);
+    ll_obj_set_pos(&icon->obj, 180, 30);
 
     ll_style_t style_root, style_btn_default, style_btn_pressed, style_label;
 
@@ -70,19 +70,25 @@ int main ()
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_CENTER});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_STRETCH});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_BOTTOM, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_TOP, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
 
     ll_obj_t *container = ll_obj_create(root);
     ll_obj_add_style(container, &style_flex, LL_SELECTOR(LL_STATE_DEFAULT,  LL_PART_MAIN));
-    ll_obj_set_size(container, 400, 100);
-    ll_obj_set_pos(container, 200, 190);
+    ll_obj_set_size(container, 400, 200);
+    ll_obj_set_pos(container, 200, 100);
 
     ll_btn_t *btn_a = ll_btn_create(container, "A", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_b = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
     ll_btn_t *btn_c = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_d = ll_btn_create(container, "D", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_e = ll_btn_create(container, "E", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_f = ll_btn_create(container, "F", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_g = ll_btn_create(container, "G", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_h = ll_btn_create(container, "B", &ll_font_builtin, 80, 30);
+    ll_btn_t *btn_i = ll_btn_create(container, "C", &ll_font_builtin, 80, 30);
     
     root->flags |= LL_OBJ_FLAG_SCROLLABLE;
     root->flags |= LL_OBJ_FLAG_CLICKABLE;
@@ -95,6 +101,22 @@ int main ()
     ll_obj_add_style(&btn_b->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
     ll_obj_add_style(&btn_c->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&btn_c->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+
+    ll_obj_add_style(&btn_d->obj, &style_btn_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_d->obj, &style_btn_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_e->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_e->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_f->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_f->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+
+
+    ll_obj_add_style(&btn_g->obj, &style_btn_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_g->obj, &style_btn_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_h->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_h->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+    ll_obj_add_style(&btn_i->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&btn_i->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
+
 
 
 

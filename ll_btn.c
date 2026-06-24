@@ -29,20 +29,6 @@ static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
     bool draw_corner_ur = (border_side.num & LL_BORDER_SIDE_TOP) && (border_side.num & LL_BORDER_SIDE_RIGHT);
     bool draw_corner_ll = (border_side.num & LL_BORDER_SIDE_BOTTOM) && (border_side.num & LL_BORDER_SIDE_LEFT);
     bool draw_corner_lr = (border_side.num & LL_BORDER_SIDE_BOTTOM) && (border_side.num & LL_BORDER_SIDE_RIGHT);
-
-    // /* debug: print style properties */
-    // {
-    //     uint32_t c = val.color;
-    //     printf("[btn_draw] BG_COLOR:   A=%3d R=%3d G=%3d B=%3d (0x%08X)\n",
-    //            (c>>24)&0xFF, (c>>16)&0xFF, (c>>8)&0xFF, c&0xFF, c);
-    //     printf("[btn_draw] RADIUS:     %ld\n", (long)r.num);
-    //     printf("[btn_draw] BG_OPA:     %ld\n", (long)opa.num);
-    //     c = border_color.color;
-    //     printf("[btn_draw] BORDER_CLR: A=%3d R=%3d G=%3d B=%3d (0x%08X)\n",
-    //            (c>>24)&0xFF, (c>>16)&0xFF, (c>>8)&0xFF, c&0xFF, c);
-    //     printf("[btn_draw] BORDER_W:   %ld\n", (long)border_width.num);
-    //     printf("[btn_draw] BORDER_SIDE:0x%lX\n", (long)border_side.num);
-    // }
     
     if(r.num > 0)
     {
