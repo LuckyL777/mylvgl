@@ -72,7 +72,7 @@ int main ()
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_LAYOUT, (ll_style_value_t){.num = LL_LAYOUT_FLEX});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_FLOW, (ll_style_value_t){.num = LL_FLEX_FLOW_ROW});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_MAIN_PLACE, (ll_style_value_t){.num = LL_FLEX_PLACE_CENTER});
-    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_STRETCH});
+    ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_CROSS_PLACE, (ll_style_value_t){.num =  LL_FLEX_PLACE_CENTER});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_BOTTOM, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_TOP, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
@@ -158,7 +158,7 @@ int main ()
     ll_obj_set_pos(&btn1->obj, 50, 300);
     ll_obj_set_pos(&label->obj, 200, 200);
     ll_obj_set_pos(root, 0, 0);
-    ll_obj_set_size(root, disp.vinfo.xres, disp.vinfo.yres);
+    ll_obj_set_size(root, 2*disp.vinfo.xres, 2*disp.vinfo.yres);
 
 
 

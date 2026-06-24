@@ -12,7 +12,80 @@ extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *ar
 void ll_obj_layout_flex(ll_obj_t *obj);
 void ll_obj_update_layout(ll_obj_t *obj);
 
+static void ll_obj_draw_scrollbar(ll_obj_t *obj, uint8_t *db, int line_bytes,  const ll_area_t *area, const ll_area_t  *clip)
+{
+    int16_t view_h = area->end_y - area->start_y + 1;
+    int16_t view_w = area->end_x - area->start_x + 1;
+    int16_t content_h = ll_obj_get_content_height(obj);
+    int16_t content_w = ll_obj_get_content_width(obj);
+    if(content_h > view_h)
+    {
+        int16_t sb_h = view_h * view_h / content_h;
+        int16_t max_sy = content_h - view_h;
+        int16_t overscroll_y = 0;
+        if(obj->scroll.y < 0) {
+            overscroll_y = -obj->scroll.y;           
+        } else if(obj->scroll.y > max_sy) {
+            overscroll_y = obj->scroll.y - max_sy;   
+        }
+        if(overscroll_y > 0) {
+            int16_t shrink = overscroll_y * sb_h / view_h;
+            sb_h -= shrink;
+        }
+        if(sb_h < SB_HEIGHT) sb_h = SB_HEIGHT; 
 
+        int16_t sb_y = 0;
+        if(max_sy > 0 && obj->scroll.y > 0 && obj->scroll.y <= max_sy) {
+            sb_y = obj->scroll.y * (view_h - sb_h) / max_sy;
+        } else if(obj->scroll.y < 0) {
+            sb_y = 0;
+        } else if(obj->scroll.y > max_sy) {
+            sb_y = view_h - sb_h;
+        }
+
+        ll_area_t sb = {
+            .start_x = area->end_x - SB_WIDTH,
+            .start_y = area->start_y + sb_y,
+            .end_x = area->end_x,
+            .end_y = area->start_y + sb_y + sb_h - 1,
+        };
+        ll_draw_fill_radius(db, line_bytes, &sb, SB_COLOR, SB_OPA, 3, clip);
+    }
+    if(content_w > view_w)
+    {
+        int16_t sb_w = view_w * view_w / content_w;
+        int16_t max_sx = content_w - view_w;
+        int16_t overscroll_x = 0;
+        if(obj->scroll.x < 0) {
+            overscroll_x = -obj->scroll.x;
+        } else if(obj->scroll.x > max_sx) {
+            overscroll_x = obj->scroll.x - max_sx;
+        }
+        if(overscroll_x > 0) {
+            int16_t shrink = overscroll_x * sb_w / view_w;
+            sb_w -= shrink;
+        }
+        if(sb_w < SB_HEIGHT) sb_w = SB_HEIGHT;
+
+
+        int16_t sb_x = 0;
+        if(max_sx > 0 && obj->scroll.x > 0 && obj->scroll.x <= max_sx) {
+            sb_x = obj->scroll.x * (view_w - sb_w) / max_sx;
+        } else if(obj->scroll.x < 0) {
+            sb_x = 0;
+        } else if(obj->scroll.x > max_sx) {
+            sb_x = view_w - sb_w;
+        }
+
+        ll_area_t sb = {
+            .start_x = area->start_x + sb_x,
+            .start_y = area->end_y - SB_WIDTH,
+            .end_x = area->start_x + sb_x + sb_w - 1,
+            .end_y = area->end_y,
+        };
+        ll_draw_fill_radius(db, line_bytes, &sb, SB_COLOR, SB_OPA, 3, clip);
+    }
+}
 
 static void ll_obj_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_area_t * clip)
 {
@@ -29,6 +102,10 @@ static void ll_obj_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
         ll_draw_fill_radius(db, line_bytes, &area, val.color, opa.num, r.num, clip);
     }else {
         ll_draw_rect_fill(db, line_bytes, &area, val.color, opa.num, clip);
+    }
+    if(obj->flags & LL_OBJ_FLAG_SCROLLABLE)
+    {
+        ll_obj_draw_scrollbar(obj, db, line_bytes, &area, clip);
     }
 
     

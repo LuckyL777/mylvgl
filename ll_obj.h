@@ -31,6 +31,11 @@ typedef void (*ll_draw_cb_t)(struct ll_obj *obj, uint8_t *fb, int line_bytes, co
 #define LL_OBJ_FLAG_SCROLLABLE   0x10  // 可滚动
 
 
+#define SB_WIDTH  4
+#define SB_HEIGHT 10
+#define SB_COLOR  0x80FFFFFF
+#define SB_OPA    128
+
 
 typedef enum ll_event_code{
 LL_EVENT_PRESSED = 0,       // 按下事件         手指触碰屏幕的瞬间 
