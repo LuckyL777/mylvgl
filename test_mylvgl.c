@@ -11,6 +11,8 @@
 #include "ll_anim.h"
 #include "ll_indev.h"
 #include "ll_img.h"
+#include <unistd.h>
+
 
 extern const ll_img_dsc_t test_icon;
 
@@ -188,7 +190,10 @@ int main ()
             ll_disp_present(&disp);
             ll_disp_clear_inv(&disp);
             fps_cnt++;
+        }else {
+          usleep(1000);  // 没有脏区时 sleep 1ms，避免空转
         }
+
 
         struct timespec now;
         clock_gettime(CLOCK_MONOTONIC, &now);

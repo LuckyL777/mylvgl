@@ -72,8 +72,6 @@ void ll_anim_handle()
         ll_ll_node_t *next_node = node->next;
         if(anim->elapsed_ms <= anim->duration_ms){
             anim->elapsed_ms += dt;
-    //   if(anim->elapsed_ms > anim->duration_ms)
-    //   anim->elapsed_ms = anim->duration_ms;
             anim->previous_val_x = anim->current_val_x;
             uint32_t t = anim->elapsed_ms * 1024 / anim->duration_ms;
             if(t > 1024) t = 1024;           // clamp t，不 clamp elapsed_ms

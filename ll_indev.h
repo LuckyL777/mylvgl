@@ -8,6 +8,9 @@
 
 
 #define SWIPE_ACCURACY 5
+#define INERTIA_FACTOR 768
+#define INERTIA_DURATIONS_MS 300
+
 
 
 typedef struct ll_indev{
@@ -19,7 +22,9 @@ typedef struct ll_indev{
     uint8_t scroll_dir;
     ll_anim_t *bounce_anim_x;
     ll_anim_t *bounce_anim_y;
-
+    ll_anim_t *inertia_anim;
+    int16_t mov_avg_buf[4];
+    int8_t mov_avg_idx;
 }ll_indev_t;
 
 void ll_indev_init(ll_indev_t *indev);
