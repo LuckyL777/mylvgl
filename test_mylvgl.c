@@ -30,7 +30,7 @@ static void ll_btn_click_cb(ll_obj_t *obj,ll_event_t *event)
 static void ll_anim_cb_test(ll_anim_t *anim, void *user_data)
 {
     if(anim == NULL) return;
-    ll_obj_set_pos(user_data, anim->current_val_x, 300);
+    ll_obj_set_pos(user_data, anim->current_val, 300);
 }
 
 static void ll_timer_cb_test(ll_timer_t *timer, void *user_data)

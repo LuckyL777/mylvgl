@@ -8,24 +8,44 @@
 
 static void bounce_cb_x(ll_anim_t *anim, void *user_data) {
     ll_obj_t *obj = user_data;
-    obj->scroll.x = anim->current_val_x;
+    obj->scroll.x = anim->current_val;
     ll_obj_invalidate(obj);
 }
 static void bounce_cb_y(ll_anim_t *anim, void *user_data) {
     ll_obj_t *obj = user_data;
-    obj->scroll.y = anim->current_val_x;
+    obj->scroll.y = anim->current_val;
     ll_obj_invalidate(obj);
 } 
 
 static void inertia_cb_y(ll_anim_t *anim, void *user_data) {
     ll_obj_t *obj = user_data;
-    obj->scroll.y = anim->current_val_x;
+    int16_t new_y = anim->current_val;
+    int16_t max_y =ll_obj_get_content_height(obj) - (obj->coords.end_y - obj->coords.start_y + 1);
+    if(max_y < 0) new_y = 0;
+    int16_t dy = new_y - obj->scroll.y;
+    int16_t cur_y = obj->scroll.y;
+    if(cur_y < 0) {
+        dy = dy / (1 + (-cur_y) / DAMPING_FACTOR);
+    } else if(cur_y > max_y) {
+        dy = dy / (1 + (cur_y - max_y) / DAMPING_FACTOR);
+    }
+    obj->scroll.y += dy;
     ll_obj_invalidate(obj);
 }
 
 static void inertia_cb_x(ll_anim_t *anim, void *user_data) {
     ll_obj_t *obj = user_data;
-    obj->scroll.x = anim->current_val_x;
+    int16_t new_x = anim->current_val;
+    int16_t max_x =ll_obj_get_content_width(obj) - (obj->coords.end_x - obj->coords.start_x + 1);
+    if(max_x < 0) new_x = 0;
+    int16_t dx = new_x - obj->scroll.x;
+    int16_t cur_x = obj->scroll.x;
+    if(cur_x < 0) {
+        dx = dx / (1 + (-cur_x) / DAMPING_FACTOR*2);
+    } else if(cur_x > max_x) {
+        dx = dx / (1 + (cur_x - max_x) / DAMPING_FACTOR*2);
+    }
+    obj->scroll.x += dx;
     ll_obj_invalidate(obj);
 }
 
@@ -72,6 +92,34 @@ static ll_obj_t *find_scrollable(ll_obj_t *obj)
     return NULL;
 }
 
+static void inertia_end_cb_y(ll_anim_t *anim, void *user_data) {
+    ll_indev_t *indev = user_data;
+    ll_obj_t *scroller = indev->inertia_scroller;
+    if(scroller == NULL) return;
+    int16_t max_y = ll_obj_get_content_height(scroller) - (scroller->coords.end_y - scroller->coords.start_y + 1);
+    if(max_y < 0) max_y = 0;
+    if(scroller->scroll.y > max_y || scroller->scroll.y < 0)
+    {
+        int target = scroller->scroll.y < 0 ? 0 : max_y;
+        indev->bounce_anim_y = ll_anim_create(scroller->scroll.y, target,INERTIA_DURATIONS_MS,LL_EASING_EASE_OUT,  bounce_cb_y, scroller);
+    }
+    indev->inertia_anim = NULL;
+}
+
+static void inertia_end_cb_x(ll_anim_t *anim, void *user_data) {
+    ll_indev_t *indev = user_data;
+    ll_obj_t *scroller = indev->inertia_scroller;
+    if(scroller == NULL) return;
+    int16_t max_x = ll_obj_get_content_width(scroller) - (scroller->coords.end_x - scroller->coords.start_x + 1);
+    if(max_x < 0) max_x = 0;
+    if(scroller->scroll.x > max_x || scroller->scroll.x < 0)
+    {
+        int target = scroller->scroll.x < 0 ? 0 : max_x;
+        indev->bounce_anim_x = ll_anim_create(scroller->scroll.x, target,INERTIA_DURATIONS_MS,LL_EASING_EASE_OUT,  bounce_cb_x, scroller);
+    }
+    indev->inertia_anim = NULL;
+}
+
 void ll_indev_init(ll_indev_t *indev)
 {
     ll_hal_indev_init(&indev->hal_indev);
@@ -79,6 +127,7 @@ void ll_indev_init(ll_indev_t *indev)
     indev->inertia_anim = NULL;
     indev->bounce_anim_x = NULL;
     indev->bounce_anim_y = NULL;
+    indev->inertia_scroller = NULL;
     memset(indev->mov_avg_buf, 0, sizeof(indev->mov_avg_buf));
     indev->mov_avg_idx = 0;
 }
@@ -162,6 +211,8 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
                         }else if(avg != 0){
                             int16_t target = scroller->scroll.y - avg * (INERTIA_FACTOR >> 8);
                             indev->inertia_anim = ll_anim_create(scroller->scroll.y, target, INERTIA_DURATIONS_MS, LL_EASING_EASE_OUT, inertia_cb_y, scroller);
+                            indev->inertia_scroller = scroller;
+                            ll_anim_set_end_cb(indev->inertia_anim, inertia_end_cb_y, indev);
                         }
                     }else if(indev->scroll_dir == 2){
                         if(scroller->scroll.x < 0 || scroller->scroll.x > max_x)
@@ -171,6 +222,8 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
                         }else if(avg != 0){
                             int16_t target = scroller->scroll.x - avg * (INERTIA_FACTOR >> 8);
                             indev->inertia_anim = ll_anim_create(scroller->scroll.x, target, INERTIA_DURATIONS_MS, LL_EASING_EASE_OUT, inertia_cb_x, scroller);
+                            indev->inertia_scroller = scroller;
+                            ll_anim_set_end_cb(indev->inertia_anim, inertia_end_cb_x, indev);
                         }
                     }
                 }

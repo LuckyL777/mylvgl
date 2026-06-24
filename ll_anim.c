@@ -28,13 +28,15 @@ ll_anim_t * ll_anim_create(int32_t start_val, int32_t end_val, uint32_t duration
     }
     anim->start_val = start_val;
     anim->end_val = end_val;
-    anim->previous_val_x = start_val;
-    anim->current_val_x = start_val;
+    anim->previous_val = start_val;
+    anim->current_val = start_val;
     anim->duration_ms = duration_ms;
     anim->elapsed_ms = 0;
     anim->easing = easing;
     anim->cb = cb;
     anim->user_data = user_data;
+    anim->end_cb = NULL;
+    anim->end_user_data = NULL;
     ll_ll_insert_tail(&head,&anim->node);
     return anim;
 }
@@ -47,6 +49,16 @@ void ll_anim_del(ll_anim_t *anim)
     ll_ll_remove(&head,&anim->node);
     ll_free(anim);
 }
+
+void ll_anim_set_end_cb(ll_anim_t *anim, ll_anim_cb_t end_cb, void *end_user_data)
+{
+    if(anim == NULL){
+        return;
+    }
+    anim->end_cb = end_cb;
+    anim->end_user_data = end_user_data;
+}
+
 
 void ll_anim_handle()
 {
@@ -72,15 +84,16 @@ void ll_anim_handle()
         ll_ll_node_t *next_node = node->next;
         if(anim->elapsed_ms <= anim->duration_ms){
             anim->elapsed_ms += dt;
-            anim->previous_val_x = anim->current_val_x;
+            anim->previous_val = anim->current_val;
             uint32_t t = anim->elapsed_ms * 1024 / anim->duration_ms;
             if(t > 1024) t = 1024;           // clamp t，不 clamp elapsed_ms
             t = apply_easing(t, anim->easing);
-            anim->current_val_x = anim->start_val + ((anim->end_val - anim->start_val) * t >> 10);
+            anim->current_val = anim->start_val + ((anim->end_val - anim->start_val) * t >> 10);
             anim->cb(anim, anim->user_data);
         }else{
-            anim->current_val_x = anim->end_val;
+            anim->current_val = anim->end_val;
             anim->cb(anim, anim->user_data);
+            if(anim->end_cb != NULL) anim->end_cb(anim, anim->end_user_data);
             ll_anim_del(anim);
         }
         node = next_node;
