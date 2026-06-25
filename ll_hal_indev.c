@@ -51,6 +51,7 @@ bool ll_hal_indev_read(ll_hal_indev_t *indev)
         indev->x = raw_x;
         indev->y = raw_y;
         indev->pressed = raw_pressed;
+        printf("x: %d, y: %d, pressed: %d\n", indev->x, indev->y, indev->pressed);
         return true;
     }
 }

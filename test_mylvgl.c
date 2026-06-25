@@ -11,6 +11,7 @@
 #include "ll_anim.h"
 #include "ll_indev.h"
 #include "ll_img.h"
+#include "ll_checkbox.h"
 #include <unistd.h>
 
 
@@ -136,13 +137,11 @@ int main ()
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
-    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
+    ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_SIDE, (ll_style_value_t){.num = LL_BORDER_SIDE_TOP | LL_BORDER_SIDE_LEFT});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BORDER_SIDE, (ll_style_value_t){.num = LL_BORDER_SIDE_FULL});
-
-
 
 
     ll_obj_add_style(root, &style_root, LL_SELECTOR(LL_STATE_DEFAULT,LL_PART_MAIN));
@@ -161,7 +160,14 @@ int main ()
     ll_obj_set_size(root, 2*disp.vinfo.xres, 2*disp.vinfo.yres);
 
 
-
+    ll_style_t style_checkbox;
+    ll_style_init(&style_checkbox);
+    ll_style_set_prop(&style_checkbox, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_checkbox, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
+    ll_checkbox_t *checkbox = ll_checkbox_create(root, "test", &ll_font_builtin);
+    ll_obj_set_pos(&checkbox->obj, 50, 50);
+    ll_obj_add_style(&checkbox->obj, &style_checkbox, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_INDICATOR));
+    ll_obj_add_style(&checkbox->label->obj, &style_label, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
 
     ll_render_obj(root, &disp);
 
