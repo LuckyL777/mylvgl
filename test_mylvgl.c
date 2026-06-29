@@ -12,6 +12,8 @@
 #include "ll_indev.h"
 #include "ll_img.h"
 #include "ll_checkbox.h"
+#include "ll_switch.h"
+#include "ll_slider.h"
 #include <unistd.h>
 
 
@@ -160,14 +162,52 @@ int main ()
     ll_obj_set_size(root, 2*disp.vinfo.xres, 2*disp.vinfo.yres);
 
 
-    ll_style_t style_checkbox;
-    ll_style_init(&style_checkbox);
-    ll_style_set_prop(&style_checkbox, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
-    ll_style_set_prop(&style_checkbox, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
+    ll_style_t style_checkbox_default,style_checkbox_pressed, style_checkbox_checked;
+    ll_style_init(&style_checkbox_default);
+    ll_style_init(&style_checkbox_pressed);
+    ll_style_init(&style_checkbox_checked);
+    ll_style_set_prop(&style_checkbox_default, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_checkbox_default, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
+    ll_style_set_prop(&style_checkbox_pressed, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
+    ll_style_set_prop(&style_checkbox_pressed, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 10});
+    ll_style_set_prop(&style_checkbox_checked, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
+    ll_style_set_prop(&style_checkbox_checked, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 20});
+    
     ll_checkbox_t *checkbox = ll_checkbox_create(root, "test", &ll_font_builtin);
     ll_obj_set_pos(&checkbox->obj, 50, 50);
-    ll_obj_add_style(&checkbox->obj, &style_checkbox, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_INDICATOR));
+    ll_obj_add_style(&checkbox->obj, &style_checkbox_default, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_INDICATOR));
     ll_obj_add_style(&checkbox->label->obj, &style_label, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&checkbox->obj, &style_checkbox_pressed, LL_SELECTOR(LL_STATE_PRESSED, LL_PART_INDICATOR));
+    ll_obj_add_style(&checkbox->obj, &style_checkbox_checked, LL_SELECTOR(LL_STATE_CHECKED, LL_PART_INDICATOR));
+
+
+
+    ll_style_t style_switch, style_checked, style_switch_knob;
+    ll_style_init(&style_switch);
+    ll_style_init(&style_checked);
+    ll_style_init(&style_switch_knob);
+    ll_style_set_prop(&style_switch, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_checked, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
+    ll_style_set_prop(&style_switch_knob, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_WHITE});
+
+    ll_switch_t *switch_obj = ll_switch_create(root);
+    ll_obj_set_pos(&switch_obj->obj, 50, 100);
+    ll_obj_add_style(&switch_obj->obj, &style_switch, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&switch_obj->obj, &style_checked, LL_SELECTOR(LL_STATE_CHECKED, LL_PART_MAIN));
+    ll_obj_add_style(&switch_obj->obj, &style_switch_knob, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_KNOB));
+
+    ll_style_t style_slider, style_slider_knob;
+    ll_style_init(&style_slider);
+    ll_style_init(&style_slider_knob);
+    ll_style_set_prop(&style_slider, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_BLUE});
+    ll_style_set_prop(&style_slider_knob, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_WHITE});
+    ll_style_set_prop(&style_slider_knob, LL_STYLE_PROP_BG_OPA, (ll_style_value_t){.num = 255});
+    ll_style_set_prop(&style_slider_knob, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 10});
+
+    ll_slider_t *slider_obj = ll_slider_create(root, 0, 100, 50);
+    ll_obj_set_pos(&slider_obj->obj, 50, 250);
+    ll_obj_add_style(&slider_obj->obj, &style_slider, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&slider_obj->obj, &style_slider_knob, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_KNOB));
 
     ll_render_obj(root, &disp);
 

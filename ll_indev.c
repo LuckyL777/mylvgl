@@ -4,6 +4,7 @@
 #include "ll_anim.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 
 static void bounce_cb_x(ll_anim_t *anim, void *user_data) {
@@ -63,13 +64,16 @@ static ll_obj_t *find_clickable(ll_obj_t *obj, uint16_t x, uint16_t y)
     }  
 
     ll_obj_t *child = obj->first_child;
+    ll_obj_t *result = NULL;
     while (child != NULL) {
-        ll_obj_t *click = find_clickable(child, x, y);
-        if(click != NULL) {
-            return click;
+        ll_obj_t *found = find_clickable(child, x, y);
+        if(found != NULL) {
+            result = found;
         }
         child = child->next_sibling;
     }
+    if(result != NULL) return result;
+    
     if(obj->flags & LL_OBJ_FLAG_CLICKABLE) {
         ll_area_t area;
         ll_obj_get_screen_coords (obj, &area);
@@ -151,16 +155,16 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
                 indev->scrolling = 0;
                 indev->scroll_dir = 0;
                 ll_obj_add_state(hit, LL_STATE_PRESSED);
-                ll_event_send(hit, LL_EVENT_PRESSED,NULL);
+                ll_event_send(hit, LL_EVENT_PRESSED,indev);
             }
         }else{//持续按下对象
             int16_t dx = indev->hal_indev.x - indev->start_x;
             int16_t dy = indev->hal_indev.y - indev->start_y;
             if(abs(dx) > SWIPE_ACCURACY || abs(dy) > SWIPE_ACCURACY)
             {
-                indev->scrolling = 1;
                 ll_obj_t *scroller = find_scrollable(indev->press_obj);
-                if(scroller != NULL) {
+                if(scroller != NULL && scroller == indev->press_obj) {
+                    indev->scrolling = 1;
                     if(indev->scroll_dir == 0)
                     {
                         indev->scroll_dir = (abs(dy) >= abs(dx)) ? 1 : 2;
@@ -176,20 +180,20 @@ void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
                         indev->mov_avg_idx = (indev->mov_avg_idx + 1) & 0x03;
                         ll_obj_scroll_by(scroller, -dx, 0);
                     }
-                    indev->start_x = indev->hal_indev.x;    
-                    indev->start_y = indev->hal_indev.y;
                 }
+                indev->start_x = indev->hal_indev.x;    
+                indev->start_y = indev->hal_indev.y;
             }else{
-                ll_event_send(indev->press_obj, LL_EVENT_PRESSING,NULL);
+                ll_event_send(indev->press_obj, LL_EVENT_PRESSING,indev);
             }
         }
    }else{//松开对象
         if(indev->press_obj != NULL) {
             ll_obj_clear_state(indev->press_obj, LL_STATE_PRESSED);
-            ll_event_send(indev->press_obj, LL_EVENT_RELEASED,NULL);
+            ll_event_send(indev->press_obj, LL_EVENT_RELEASED,indev);
             if(!indev->scrolling)//点击事件
             {
-                ll_event_send(indev->press_obj, LL_EVENT_CLICKED,NULL);
+                ll_event_send(indev->press_obj, LL_EVENT_CLICKED,indev);
             }else{//滚动事件
                 ll_obj_t *scroller = find_scrollable(indev->press_obj);
                 if(scroller != NULL) {

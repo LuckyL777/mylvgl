@@ -23,7 +23,9 @@ SRCS = test_mylvgl.c \
        ll_draw_img.c \
        ll_img.c \
        test_icon.c \
-       ll_checkbox.c
+       ll_checkbox.c \
+       ll_switch.c \
+       ll_slider.c
 
 
 OBJS = $(SRCS:%.c=build/%.o)

@@ -15,8 +15,10 @@ static void ll_checkbox_event_cb(ll_obj_t *obj, ll_event_t *event){
     cb->checked = !cb->checked;
     if(cb->checked){
         ll_obj_add_state(obj, LL_STATE_CHECKED);
+        ll_event_send(obj, LL_EVENT_VALUE_CHANGED,NULL);
     }else{
         ll_obj_clear_state(obj, LL_STATE_CHECKED);
+        ll_event_send(obj, LL_EVENT_VALUE_CHANGED,NULL);
     }
 }
 
