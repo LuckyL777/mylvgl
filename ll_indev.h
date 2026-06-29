@@ -28,7 +28,7 @@ typedef struct ll_indev{
     ll_obj_t *inertia_scroller;
    }ll_indev_t;
 
-void ll_indev_init(ll_indev_t *indev);
+void ll_indev_init(ll_indev_t *indev, uint16_t xres, uint16_t yres);
 void ll_indev_deinit(ll_indev_t *indev);
 
 void ll_indev_process(ll_indev_t *indev, ll_obj_t *root);

@@ -47,7 +47,7 @@ int main ()
     if(ll_disp_init(&disp) < 0) return -1;
 
     ll_indev_t indev;
-    ll_indev_init(&indev);
+    ll_indev_init(&indev, 800, 480);
 
     ll_draw_buf_t db;                                                      
     ll_draw_buf_init(&db, disp.vinfo.xres, disp.vinfo.yres, disp.bpp_bytes);
@@ -67,7 +67,10 @@ int main ()
     ll_obj_set_pos(&icon->obj, 180, 30);
 
     ll_style_t style_root, style_btn_default, style_btn_pressed, style_label;
-
+    ll_style_init(&style_root);
+    ll_style_init(&style_btn_default);
+    ll_style_init(&style_btn_pressed);
+    ll_style_init(&style_label);
     ll_style_t style_flex;
     ll_style_init(&style_flex);
 
@@ -121,14 +124,6 @@ int main ()
     ll_obj_add_style(&btn_h->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
     ll_obj_add_style(&btn_i->obj, &style_btn_default,LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&btn_i->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
-
-
-
-
-    ll_style_init(&style_root);
-    ll_style_init(&style_btn_default);
-    ll_style_init(&style_btn_pressed);
-    ll_style_init(&style_label);
 
     ll_style_set_prop(&style_root, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_YELLOW});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GRAY});

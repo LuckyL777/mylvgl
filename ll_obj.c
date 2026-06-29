@@ -216,9 +216,9 @@ void ll_obj_set_pos(ll_obj_t *obj,int16_t x,int16_t y)
    ll_area_t old;
    ll_obj_get_screen_coords(obj, &old);
    ll_area_set_pos(&obj->coords, x, y);
+   ll_obj_update_layout(obj);
    ll_obj_invalidate(obj);
    ll_disp_inv_area(ll_disp_get_global(), &old);      
-   ll_obj_update_layout(obj);
 }
 
 

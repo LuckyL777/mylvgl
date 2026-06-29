@@ -11,9 +11,11 @@ typedef struct ll_hal_indev{
     uint16_t prev_x;
     uint16_t prev_y;
     bool pressed;
+    uint16_t screen_w;
+    uint16_t screen_h;
 }ll_hal_indev_t;
 
-void ll_hal_indev_init(ll_hal_indev_t *indev);
+void ll_hal_indev_init(ll_hal_indev_t *indev, uint16_t screen_w, uint16_t screen_h);
 bool ll_hal_indev_read(ll_hal_indev_t *indev);
 void ll_hal_indev_deinit(ll_hal_indev_t *indev);
 

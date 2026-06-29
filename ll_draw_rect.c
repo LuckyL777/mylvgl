@@ -24,30 +24,23 @@ ll_color_t ll_color_mix(ll_color_t fg, ll_color_t bg, uint8_t opa)
     return 0xFF000000 | (r << 16) | (g << 8) | b;
 }
 
+static inline void set_pixel(uint32_t *p, ll_color_t color, uint8_t opa)
+{
+    if(opa == 255) *p = color;
+    else *p = ll_color_mix(color, *p, opa);
+}
 void ll_draw_rect_fill(uint8_t *db, int line_bytes,const ll_area_t *area, ll_color_t color, uint8_t opa, const ll_area_t *clip)
 {
     ll_area_t clipped;
     if(!ll_area_intersect_safe(&clipped, area, clip)) return;
-    if(opa == 255) {
     for (int16_t y = clipped.start_y; y <= clipped.end_y; y++)
     {
+        uint32_t *p = (uint32_t *)(db + y * line_bytes) + clipped.start_x;
         for (int16_t x = clipped.start_x; x <= clipped.end_x; x++)
         {
-            *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = color;
+            set_pixel(p++, color, opa);
         }
     }
-    }else{
-    for (int16_t y = clipped.start_y; y <= clipped.end_y; y++)
-    {
-        for (int16_t x = clipped.start_x; x <= clipped.end_x; x++)
-        {
-            uint32_t pixel = *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL);
-            pixel = ll_color_mix(color, pixel, opa);
-            *(uint32_t *)(db + y * line_bytes + x * LL_BYTES_PER_PIXEL) = pixel;
-        }
-    }
-    }
-
 }
 
 static inline bool ll_point_in_radius(int px, int py, int cx, int cy, int radius)

@@ -124,9 +124,9 @@ static void inertia_end_cb_x(ll_anim_t *anim, void *user_data) {
     indev->inertia_anim = NULL;
 }
 
-void ll_indev_init(ll_indev_t *indev)
+void ll_indev_init(ll_indev_t *indev, uint16_t screen_w, uint16_t screen_h)
 {
-    ll_hal_indev_init(&indev->hal_indev);
+    ll_hal_indev_init(&indev->hal_indev, screen_w, screen_h);
     indev->press_obj = NULL;
     indev->inertia_anim = NULL;
     indev->bounce_anim_x = NULL;

@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <linux/input.h> // 系统定义输入设备操作的API
 
-void ll_hal_indev_init(ll_hal_indev_t *indev)
+void ll_hal_indev_init(ll_hal_indev_t *indev, uint16_t screen_w, uint16_t screen_h)
 {
     indev->fd = open("/dev/input/event0", O_RDWR | O_NONBLOCK);
     if(indev->fd < 0)
@@ -14,6 +14,8 @@ void ll_hal_indev_init(ll_hal_indev_t *indev)
         printf("open /dev/input/event0 failed\n");
         return;
     }
+    indev->screen_w = screen_w;
+    indev->screen_h = screen_h;
 }
 
 bool ll_hal_indev_read(ll_hal_indev_t *indev)
@@ -36,9 +38,9 @@ bool ll_hal_indev_read(ll_hal_indev_t *indev)
     }
 
     if(buf.type == EV_ABS && buf.code == ABS_X)
-        raw_x = buf.value*800/1024;
+        raw_x = buf.value*indev->screen_w/1024;
     if(buf.type == EV_ABS && buf.code == ABS_Y)
-        raw_y = buf.value*480/596;
+        raw_y = buf.value*indev->screen_h/596;
 
     if(buf.type == EV_KEY && buf.code == BTN_TOUCH && buf.value == 0)
         raw_pressed = false;
@@ -51,7 +53,7 @@ bool ll_hal_indev_read(ll_hal_indev_t *indev)
         indev->x = raw_x;
         indev->y = raw_y;
         indev->pressed = raw_pressed;
-        printf("x: %d, y: %d, pressed: %d\n", indev->x, indev->y, indev->pressed);
+        //printf("x: %d, y: %d, pressed: %d\n", indev->x, indev->y, indev->pressed);
         return true;
     }
 }
