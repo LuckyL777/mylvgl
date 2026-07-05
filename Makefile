@@ -1,32 +1,32 @@
 CC = arm-linux-gcc
 BUF ?= 2
-CFLAGS = -O2 -g3 -DLL_BUF_MODE=$(BUF)
+CFLAGS = -O2 -g3 -DLL_BUF_MODE=$(BUF) \
+         -Icore -Idraw -Idisplay -Iwidget -Iinput -Imisc
 LDFLAGS = -lpthread -lrt
 
 TARGET = test_mylvgl
 
-SRCS = test_mylvgl.c \
-       ll_obj.c \
-       ll_label.c \
-       ll_btn.c \
-       ll_render.c \
-       ll_draw_rect.c \
-       ll_draw_label.c \
-       ll_font_8x16_data.c \
-       ll_disp.c \
-       ll_hal_indev.c \
-       ll_indev.c \
-       ll_timer.c \
-       ll_style.c \
-       ll_anim.c \
-       ll_mask_circle.c \
-       ll_draw_img.c \
-       ll_img.c \
-       test_icon.c \
-       ll_checkbox.c \
-       ll_switch.c \
-       ll_slider.c
-
+SRCS = test/test_mylvgl.c \
+       test/test_icon.c \
+       core/ll_obj.c \
+       core/ll_style.c \
+       draw/ll_draw_rect.c \
+       draw/ll_draw_label.c \
+       draw/ll_draw_img.c \
+       draw/ll_mask_circle.c \
+       display/ll_disp.c \
+       display/ll_render.c \
+       widget/ll_btn.c \
+       widget/ll_label.c \
+       widget/ll_img.c \
+       widget/ll_checkbox.c \
+       widget/ll_slider.c \
+       widget/ll_switch.c \
+       input/ll_indev.c \
+       input/ll_hal_indev.c \
+       misc/ll_timer.c \
+       misc/ll_anim.c \
+       misc/ll_font_8x16_data.c
 
 OBJS = $(SRCS:%.c=build/%.o)
 
@@ -34,6 +34,7 @@ $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 build/%.o: %.c | build_dir
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 build_dir:
