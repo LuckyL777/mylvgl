@@ -3,4 +3,5 @@ test_mylvgl
 *.o
 *.docx
 .claude/
+.vscode/
 py/
