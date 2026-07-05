@@ -85,7 +85,7 @@ ll_switch_t *ll_switch_create(ll_obj_t *parent)
     switch_obj->obj.style_cnt = 0;
     switch_obj->obj.state = 0;
     switch_obj->obj.flags = 0;
-    switch_obj->obj.event_dsc_count = 0;
+    switch_obj->obj.event_dsc_cnt = 0;
     switch_obj->obj.draw_cb = ll_switch_draw;
     switch_obj->obj.flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
     ll_obj_add_event_cb(&switch_obj->obj, ll_switch_event_cb, LL_EVENT_CLICKED, NULL);

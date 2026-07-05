@@ -72,7 +72,7 @@ ll_label_t* ll_label_create(ll_obj_t *parent, const char *text, const ll_font_t 
     label->obj.style_cnt = 0;
     label->obj.state = 0;
     label->obj.flags = 0;
-    label->obj.event_dsc_count = 0;
+    label->obj.event_dsc_cnt = 0;
     label->obj.draw_cb = ll_label_draw;
 
     label->text = strdup(text);

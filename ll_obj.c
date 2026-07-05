@@ -145,7 +145,8 @@ ll_obj_t *ll_obj_create(ll_obj_t *parent){
     obj->style_cnt = 0;
     obj->state = 0;
     obj->flags = 0;
-    obj->event_dsc_count = 0;
+    obj->event_dsc = NULL;
+    obj->event_dsc_cnt = 0;
     obj->draw_cb = ll_obj_draw;
     return obj;
 }
@@ -178,6 +179,7 @@ void ll_obj_del(ll_obj_t *obj)
         child = next;
     }
     ll_free(obj->styles);
+    ll_free(obj->event_dsc);
     ll_free(obj);
 }
 
@@ -284,22 +286,29 @@ ll_state_t ll_obj_get_state(const ll_obj_t *obj)
 
 void ll_obj_add_event_cb(ll_obj_t *obj, ll_event_cb_t cb, ll_event_code_t code, void *user_data)
 {
-    if(obj == NULL || cb == NULL || obj->event_dsc_count >= LL_EVENT_MAX_CB){
+    if(obj == NULL || cb == NULL ){
         return;
     }
-    uint8_t count = obj->event_dsc_count;
+    if(obj->event_dsc == NULL){
+        obj->event_dsc = ll_alloc(sizeof(ll_event_dsc_t));
+    }
+    else{
+        obj->event_dsc = realloc(obj->event_dsc, (obj->event_dsc_cnt + 1) * sizeof(ll_event_dsc_t));
+    }
+
+    uint8_t count = obj->event_dsc_cnt;
 
     obj->event_dsc[count].cb = cb;
     obj->event_dsc[count].user_data = user_data;
     obj->event_dsc[count].filter = code;
-    obj->event_dsc_count++;
+    obj->event_dsc_cnt++;
 }
 
 
 
 void ll_event_send(ll_obj_t *obj, ll_event_code_t code, void *param)
 {
-    if(obj == NULL){
+    if(obj == NULL || obj->event_dsc == NULL){
         return;
     }
     ll_event_t event;
@@ -313,7 +322,7 @@ void ll_event_send(ll_obj_t *obj, ll_event_code_t code, void *param)
     while(event.current_target != NULL)
     {
         event.deleted = 0;
-        for(int i= 0; i < event.current_target->event_dsc_count; i++)
+        for(int i= 0; i < event.current_target->event_dsc_cnt; i++)
         {    
             ll_event_dsc_t *dsc = &event.current_target->event_dsc[i];
             if(dsc->filter == event.code)

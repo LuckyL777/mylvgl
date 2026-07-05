@@ -1,6 +1,6 @@
 CC = arm-linux-gcc
 BUF ?= 2
-CFLAGS = -O0 -g3 -DLL_BUF_MODE=$(BUF)
+CFLAGS = -O2 -g3 -DLL_BUF_MODE=$(BUF)
 LDFLAGS = -lpthread -lrt
 
 TARGET = test_mylvgl

@@ -88,7 +88,7 @@ ll_checkbox_t *ll_checkbox_create(ll_obj_t *parent, const char *text, const ll_f
     checkbox->obj.style_cnt = 0;
     checkbox->obj.state = 0;
     checkbox->obj.flags = 0;
-    checkbox->obj.event_dsc_count = 0;
+    checkbox->obj.event_dsc_cnt = 0;
     checkbox->obj.draw_cb = ll_checkbox_draw;
     checkbox->obj.flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
     ll_obj_set_pos(&checkbox->label->obj, h + 4, 0);

@@ -108,7 +108,7 @@ ll_slider_t *ll_slider_create(ll_obj_t *parent, int16_t min_value, int16_t max_v
     slider->obj.style_cnt = 0;
     slider->obj.state = 0;
     slider->obj.flags = 0;
-    slider->obj.event_dsc_count = 0;
+    slider->obj.event_dsc_cnt = 0;
     slider->obj.draw_cb = ll_slider_draw;
     slider->obj.flags |= LL_OBJ_FLAG_CLICKABLE;
     slider->obj.coords.start_x = 0;

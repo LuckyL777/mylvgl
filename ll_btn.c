@@ -88,7 +88,7 @@ ll_btn_t *ll_btn_create(ll_obj_t *parent, const char *text, const ll_font_t *fon
     btn->obj.style_cnt = 0;
     btn->obj.state = 0;
     btn->obj.flags = 0;
-    btn->obj.event_dsc_count = 0;
+    btn->obj.event_dsc_cnt = 0;
     btn->obj.draw_cb = ll_btn_draw;
     btn->obj.flags |= LL_OBJ_FLAG_CLICKABLE;
     btn->label = ll_label_create(&btn->obj, text, font);

@@ -7,7 +7,6 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define LL_EVENT_MAX_CB 16
 #define DAMPING_FACTOR  16
 
 typedef uint16_t ll_state_t;
@@ -83,13 +82,13 @@ typedef struct ll_obj{
     struct ll_obj *first_child;
     struct ll_obj *next_sibling;
     ll_obj_style_t *styles;
-    uint8_t style_cnt;
+    ll_event_dsc_t *event_dsc;
     ll_draw_cb_t draw_cb;
-    ll_state_t state;
     ll_scroll_t scroll;
+    ll_state_t state;
+    uint8_t style_cnt;
+    uint8_t event_dsc_cnt;
     uint8_t flags;
-    ll_event_dsc_t event_dsc[LL_EVENT_MAX_CB];
-    uint8_t event_dsc_count;
 }ll_obj_t;
 
 
