@@ -2,12 +2,13 @@ CC = arm-linux-gcc
 BUF ?= 2
 CFLAGS = -O2 -g3 -DLL_BUF_MODE=$(BUF) \
          -Icore -Idraw -Idisplay -Iwidget -Iinput -Imisc
-LDFLAGS = -lpthread -lrt
+LDFLAGS = -static -lpthread -lrt
 
 TARGET = test_mylvgl
 
 SRCS = test/test_mylvgl.c \
        test/test_icon.c \
+       test/test_qq.c \
        core/ll_obj.c \
        core/ll_style.c \
        draw/ll_draw_rect.c \
@@ -26,7 +27,8 @@ SRCS = test/test_mylvgl.c \
        input/ll_hal_indev.c \
        misc/ll_timer.c \
        misc/ll_anim.c \
-       misc/ll_font_8x16_data.c
+       misc/ll_font_8x16_data.c \
+       misc/ll_perf.c
 
 OBJS = $(SRCS:%.c=build/%.o)
 
