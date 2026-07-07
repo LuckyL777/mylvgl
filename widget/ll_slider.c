@@ -57,18 +57,11 @@ static void ll_slider_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_
     ll_area_t indicator;
     indicator.start_x = area.start_x;
     indicator.start_y = area.start_y;
-    indicator.end_x = knob_x;
+    indicator.end_x = knob_x + slider->knob_radius;
     indicator.end_y = area.end_y;
     ll_style_value_t indi_color = ll_obj_get_style_prop(obj, LL_PART_INDICATOR, LL_STYLE_PROP_BG_COLOR);
     ll_style_value_t indi_opa = ll_obj_get_style_prop(obj, LL_PART_INDICATOR, LL_STYLE_PROP_BG_OPA);
     ll_draw_fill_radius(db, line_bytes, &indicator, indi_color.color, indi_opa.num, h/2, clip);
-    ll_area_t indicator2;
-    indicator2.start_x = indicator.end_x - slider->knob_radius;
-    indicator2.start_y = area.start_y;
-    indicator2.end_x = indicator.end_x;
-    indicator2.end_y = area.end_y;
-    ll_draw_rect_fill(db, line_bytes, &indicator2, indi_color.color, indi_opa.num, clip);
-
     int16_t  knob_y = area.start_y + h/2 ;
     int16_t knob_r = slider->knob_radius;
     ll_area_t knob;

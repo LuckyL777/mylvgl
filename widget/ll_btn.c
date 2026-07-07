@@ -5,7 +5,7 @@
 
 extern void ll_draw_rect_fill(uint8_t *fb, int line_bytes,const ll_area_t *area, ll_color_t color, uint8_t opa, const ll_area_t *clip);
 extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, const ll_area_t *clip);
-extern void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
+extern void ll_draw_rect_border_full_new(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
 extern void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t width, uint8_t side, const ll_area_t *clip);
 
 static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_area_t *clip)
@@ -33,7 +33,7 @@ static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
         ll_draw_fill_radius(db, line_bytes, &area, val.color, opa.num, r.num, clip);
         if((border_side.num & LL_BORDER_SIDE_FULL) == LL_BORDER_SIDE_FULL)
         {
-            ll_draw_rect_border_full(db, line_bytes, &area, border_color.color, opa.num, r.num, border_width.num, clip);
+            ll_draw_rect_border_full_new(db, line_bytes, &area, border_color.color, opa.num, r.num, border_width.num, clip);
         }else{
             ll_draw_rect_border(db, line_bytes, &area, border_color.color, opa.num, border_width.num, border_side.num, clip);
         }
@@ -41,7 +41,7 @@ static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
         ll_draw_rect_fill(db, line_bytes, &area, val.color, opa.num, clip);
         if((border_side.num & LL_BORDER_SIDE_FULL) == LL_BORDER_SIDE_FULL)
         {
-            ll_draw_rect_border_full(db, line_bytes, &area, border_color.color, opa.num, r.num, border_width.num, clip);
+            ll_draw_rect_border_full_new(db, line_bytes, &area, border_color.color, opa.num, r.num, border_width.num, clip);
         }else{
             ll_draw_rect_border(db, line_bytes, &area, border_color.color, opa.num, border_width.num, border_side.num, clip);
         }
