@@ -14,10 +14,12 @@
 #include "ll_checkbox.h"
 #include "ll_switch.h"
 #include "ll_slider.h"
+#include "ll_perf.h"
 #include <unistd.h>
 
 
 extern const ll_img_dsc_t test_icon;
+extern const ll_img_dsc_t test_qq;
 
 #include <stdio.h>
 #include <time.h>
@@ -65,6 +67,9 @@ int main ()
     
     ll_img_t *icon = ll_img_create(&btn->obj, &test_icon);
     ll_obj_set_pos(&icon->obj, 180, 30);
+
+    ll_img_t *qq = ll_img_create(root, &test_qq);
+    ll_obj_set_pos(&qq->obj, 600, 0);
 
     ll_style_t style_root, style_btn_default, style_btn_pressed, style_label;
     ll_style_init(&style_root);
@@ -151,7 +156,7 @@ int main ()
     ll_obj_add_style(&label->obj, &style_label, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
 
     ll_obj_set_pos(&btn->obj, 100, 300);
-    ll_obj_set_pos(&btn1->obj, 50, 300);
+    ll_obj_set_pos(&btn1->obj, 150, 180);
     ll_obj_set_pos(&label->obj, 200, 200);
     ll_obj_set_pos(root, 0, 0);
     ll_obj_set_size(root, 2*disp.vinfo.xres, 2*disp.vinfo.yres);
@@ -200,9 +205,19 @@ int main ()
     ll_style_set_prop(&style_slider_knob, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 10});
 
     ll_slider_t *slider_obj = ll_slider_create(root, 0, 100, 50);
-    ll_obj_set_pos(&slider_obj->obj, 50, 250);
+    ll_obj_set_pos(&slider_obj->obj, 50, 350);
     ll_obj_add_style(&slider_obj->obj, &style_slider, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&slider_obj->obj, &style_slider_knob, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_KNOB));
+
+    // 全屏半透明叠加层，压测 alpha 混合帧率
+    ll_obj_t *overlay = ll_obj_create(root);
+    ll_obj_set_size(overlay, disp.vinfo.xres, disp.vinfo.yres);
+    ll_obj_set_pos(overlay, 0, 0);
+    ll_style_t style_overlay;
+    ll_style_init(&style_overlay);
+    ll_style_set_prop(&style_overlay, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = 0x000000});
+    ll_style_set_prop(&style_overlay, LL_STYLE_PROP_BG_OPA, (ll_style_value_t){.num = 128});
+    ll_obj_add_style(overlay, &style_overlay, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
 
     ll_render_obj(root, &disp);
 
@@ -216,34 +231,29 @@ int main ()
     ll_timer_create(100, false, ll_timer_cb_test, &label->obj);
     ll_anim_create(0, 400, 1000,LL_EASING_EASE_IN_OUT, ll_anim_cb_test, btn);
 
-    struct timespec fps_ts;
-    clock_gettime(CLOCK_MONOTONIC, &fps_ts);
-    int fps_cnt = 0;
+    ll_perf_init();
 
     while(1){
         ll_timer_handle();
         ll_anim_handle();
         ll_indev_process(&indev, root);
 
+        // 只在数据变化时标记脏区
+        ll_perf_inv(&disp, &ll_font_builtin);
+
         if(disp.inv_p > 0) {
             ll_disp_inv_join(&disp);
             ll_render_obj(root, &disp);
+            ll_perf_draw(&disp, &ll_font_builtin);
+
             ll_disp_present(&disp);
             ll_disp_clear_inv(&disp);
-            fps_cnt++;
+
+            ll_perf_mark_frame();
         }else {
-          usleep(1000);  // 没有脏区时 sleep 1ms，避免空转
-        }
-
-
-        struct timespec now;
-        clock_gettime(CLOCK_MONOTONIC, &now);
-        long elapsed_ms = (now.tv_sec - fps_ts.tv_sec) * 1000
-                        + (now.tv_nsec - fps_ts.tv_nsec) / 1000000;
-        if(elapsed_ms >= 1000) {
-            printf("FPS: %d\n", fps_cnt);
-            fps_cnt = 0;
-            fps_ts = now;
+          ll_perf_idle_begin();
+          usleep(1000);
+          ll_perf_idle_end();
         }
     }
 }
