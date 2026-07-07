@@ -124,6 +124,15 @@ void ll_disp_inv_join(ll_disp_t *disp)
             }
         }
     }
+    int write = 0;
+    for (int i = 0; i < disp->inv_p; i++) {
+       if (!disp->inv_area_joined[i]) {
+           if (write != i) disp->inv_areas[write] = disp->inv_areas[i];
+            write++;
+        }
+    }
+    disp->inv_p = write;
+
 }
 
 
