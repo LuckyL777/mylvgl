@@ -10,6 +10,7 @@ extern void ll_draw_label(uint8_t *fb, int line_bytes, const ll_font_t *font,
 static void ll_label_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
 {
     (void)class_p;
+    (void)obj;
 }
                            
 static void ll_label_draw(ll_obj_t *obj, uint8_t *fb, int line_bytes, const 

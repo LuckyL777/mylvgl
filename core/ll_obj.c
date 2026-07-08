@@ -122,6 +122,18 @@ const ll_obj_class_t ll_obj_class = {
     .name = "ll_obj",
 };
 
+static void ll_obj_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
+{
+    if(class_p->base_class != NULL)
+    {
+        ll_obj_constructor(class_p->base_class, obj);  
+    }
+    if(class_p->constructor)
+    {
+        class_p->constructor(class_p,obj);
+    }
+}
+
 ll_obj_t *ll_obj_create(const ll_obj_class_t *class_p, ll_obj_t *parent)
 {
     ll_obj_t *obj = (ll_obj_t *)ll_alloc(class_p->instance_size);
@@ -142,8 +154,7 @@ ll_obj_t *ll_obj_create(const ll_obj_class_t *class_p, ll_obj_t *parent)
         }
     }
     obj->draw_cb = class_p->draw_cb;
-    if(class_p->constructor)
-        class_p->constructor(class_p,obj);
+    ll_obj_constructor(class_p, obj);
     return obj;
 }
 

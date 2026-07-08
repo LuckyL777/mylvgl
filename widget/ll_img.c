@@ -4,7 +4,7 @@
 
 static void ll_img_constructor(const ll_obj_class_t *class_p ,ll_obj_t *obj){
     (void)class_p;
-    ll_img_t *img = (ll_img_t *)obj;
+    (void)obj;
 }
 
 static void  ll_img_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_area_t *clip)
