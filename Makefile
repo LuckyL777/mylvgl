@@ -27,7 +27,9 @@ SRCS = test/test_mylvgl.c \
        input/ll_hal_indev.c \
        misc/ll_timer.c \
        misc/ll_anim.c \
+       misc/ll_font.c \
        misc/ll_font_8x16_data.c \
+       misc/ll_font_simsun_16.c \
        misc/ll_perf.c
 
 OBJS = $(SRCS:%.c=build/%.o)

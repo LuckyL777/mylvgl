@@ -71,13 +71,13 @@ void ll_perf_inv(ll_disp_t *disp, const ll_font_t *font)
     char buf[32];
     snprintf(buf, sizeof(buf), "%u FPS %u%%CPU", fps_current, cpu_current);
 
-    int text_w = 0;
-    for(const char *p = buf; *p; p++) text_w += font->char_w;
+    int text_w = ll_text_get_width(font, buf);
+    int text_h = font->glyph_bitmap ? font->line_height : font->char_h;
 
     int pad = 4;
     ll_area_t bg = {
         disp->vinfo.xres - text_w - pad * 2,
-        disp->vinfo.yres - font->char_h - pad * 2,
+        disp->vinfo.yres - text_h - pad * 2,
         disp->vinfo.xres - 1,
         disp->vinfo.yres - 1
     };
@@ -91,9 +91,8 @@ void ll_perf_draw(ll_disp_t *disp, const ll_font_t *font)
     char buf[32];
     snprintf(buf, sizeof(buf), "%u FPS %u%%CPU", fps_current, cpu_current);
 
-    int text_w = 0;
-    for(const char *p = buf; *p; p++) text_w += font->char_w;
-    int text_h = font->char_h;
+    int text_w = ll_text_get_width(font, buf);
+    int text_h = font->glyph_bitmap ? font->line_height : font->char_h;
 
     int pad = 4;
     int x0 = disp->vinfo.xres - text_w - pad * 2;

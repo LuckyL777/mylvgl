@@ -44,4 +44,21 @@ static inline ll_color_t ll_color_to_fb(ll_color_t c)
 }
 
 
+// alpha 混合：fg 按 opa 比例叠加到 bg 上
+static inline ll_color_t ll_color_mix(ll_color_t fg, ll_color_t bg, uint8_t opa)
+{
+    if(opa == 0) return bg;
+    if(opa == 255) return fg;
+    uint8_t fg_r = (fg >> 16) & 0xFF;
+    uint8_t fg_g = (fg >> 8) & 0xFF;
+    uint8_t fg_b = fg & 0xFF;
+    uint8_t bg_r = (bg >> 16) & 0xFF;
+    uint8_t bg_g = (bg >> 8) & 0xFF;
+    uint8_t bg_b = bg & 0xFF;
+    uint8_t r = ((uint32_t)fg_r * opa + (uint32_t)bg_r * (255 - opa)) >> 8;
+    uint8_t g = ((uint32_t)fg_g * opa + (uint32_t)bg_g * (255 - opa)) >> 8;
+    uint8_t b = ((uint32_t)fg_b * opa + (uint32_t)bg_b * (255 - opa)) >> 8;
+    return 0xFF000000 | (r << 16) | (g << 8) | b;
+}
+
 #endif

@@ -4,25 +4,9 @@
 #include"ll_style.h"
 #include <stdint.h>
 
-void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, 
+void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area,
                           ll_color_t color, uint8_t opa, uint8_t width, uint8_t side,
                           const ll_area_t *clip);
-
-static inline ll_color_t ll_color_mix(ll_color_t fg, ll_color_t bg, uint8_t opa)
-{
-    if(opa == 0) return bg;
-    if(opa == 255) return fg;
-    uint8_t fg_r = (fg >> 16) & 0xFF;
-    uint8_t fg_g = (fg >> 8) & 0xFF;
-    uint8_t fg_b = fg & 0xFF;
-    uint8_t bg_r = (bg >> 16) & 0xFF;
-    uint8_t bg_g = (bg >> 8) & 0xFF;
-    uint8_t bg_b = bg & 0xFF;
-    uint8_t r = ((uint32_t)fg_r * opa  + (uint32_t)bg_r * (255 - opa)) >> 8;
-    uint8_t g = ((uint32_t)fg_g * opa  + (uint32_t)bg_g * (255 - opa)) >> 8;
-    uint8_t b = ((uint32_t)fg_b * opa  + (uint32_t)bg_b * (255 - opa)) >> 8;
-    return 0xFF000000 | (r << 16) | (g << 8) | b;
-}
 
 static inline void set_pixel(uint32_t *p, ll_color_t color, uint8_t opa)
 {

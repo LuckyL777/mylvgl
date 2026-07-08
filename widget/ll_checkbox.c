@@ -1,4 +1,5 @@
 #include "ll_checkbox.h"
+#include "ll_font.h"
 #include "ll_mem.h"
 #include <string.h>
 
@@ -76,8 +77,9 @@ ll_checkbox_t *ll_checkbox_create(ll_obj_t *parent, const char *text, const ll_f
         ll_free(checkbox);
         return NULL;
     }
-    uint16_t h  = checkbox->label->font->char_h;
-    uint16_t w =  h  + 4 + strlen(text) * checkbox->label->font->char_w;
+    const ll_font_t *fnt = checkbox->label->font;
+    uint16_t h = fnt->glyph_bitmap ? fnt->line_height : fnt->char_h;
+    uint16_t w = h + 4 + ll_text_get_width(fnt, text);
     checkbox->obj.coords.start_x = 0;
     checkbox->obj.coords.start_y = 0;
     checkbox->obj.coords.end_x = w -1;

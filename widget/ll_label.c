@@ -38,7 +38,7 @@ void ll_label_set_text(ll_label_t *label, const char *text)
     }
     ll_free(label->text);
     label->text = strdup(text);
-    label->obj.coords.end_x = strlen(text) * label->font->char_w - 1;
+    label->obj.coords.end_x = ll_text_get_width(label->font, text) - 1;
     ll_obj_invalidate(&label->obj);
 }
 
@@ -50,8 +50,8 @@ ll_label_t* ll_label_create(ll_obj_t *parent, const char *text, const ll_font_t 
     }
     label->obj.coords.start_x = 0;
     label->obj.coords.start_y = 0;
-    label->obj.coords.end_x = strlen(text) * font->char_w - 1;
-    label->obj.coords.end_y = font->char_h -1;
+    label->obj.coords.end_x = ll_text_get_width(font, text) - 1;
+    label->obj.coords.end_y = (font->glyph_bitmap ? font->line_height : font->char_h) - 1;
     if(parent != NULL)
     {
         if(parent->first_child == NULL)

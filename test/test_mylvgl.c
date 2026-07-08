@@ -20,6 +20,7 @@
 
 extern const ll_img_dsc_t test_icon;
 extern const ll_img_dsc_t test_qq;
+extern const ll_font_t ll_font_simsun_16;
 
 #include <stdio.h>
 #include <time.h>
@@ -60,6 +61,7 @@ int main ()
 
     ll_obj_t *root = ll_obj_create(NULL);
     ll_label_t *label = ll_label_create(root, "hello world", &ll_font_builtin);
+    ll_label_t *label_cn = ll_label_create(root, "你好ABCD123", &ll_font_simsun_16);
     ll_btn_t *btn = ll_btn_create(root, "click me", &ll_font_builtin, 200, 50);
     ll_obj_add_event_cb(&btn->obj, ll_btn_click_cb, LL_EVENT_CLICKED, NULL);
     ll_btn_t *btn1 = ll_btn_create(root, "click me1", &ll_font_builtin, 100, 50);
@@ -133,7 +135,7 @@ int main ()
     ll_style_set_prop(&style_root, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_YELLOW});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_GRAY});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_RED});
-    ll_style_set_prop(&style_label, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_GREEN});
+    ll_style_set_prop(&style_label, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_BLACK});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_btn_pressed, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 10});
     ll_style_set_prop(&style_btn_default, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 3});
@@ -154,6 +156,8 @@ int main ()
     ll_obj_add_style(&btn1->obj, &style_btn_pressed,LL_SELECTOR(LL_STATE_PRESSED, LL_PART_MAIN));
 
     ll_obj_add_style(&label->obj, &style_label, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_add_style(&label_cn->obj, &style_label, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+    ll_obj_set_pos(&label_cn->obj, 200, 0);
 
     ll_obj_set_pos(&btn->obj, 100, 300);
     ll_obj_set_pos(&btn1->obj, 150, 180);
