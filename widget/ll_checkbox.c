@@ -8,6 +8,12 @@ extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *ar
 extern void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
 extern void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t width, uint8_t side, const ll_area_t *clip);
 
+static void ll_checkbox_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
+{
+    (void)class_p;
+    obj->flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
+}
+
 static void ll_checkbox_event_cb(ll_obj_t *obj, ll_event_t *event){
     if(obj == NULL){
         return;
@@ -51,26 +57,21 @@ static void ll_checkbox_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const l
 
 }
 
+const ll_obj_class_t ll_checkbox_class = {
+    .base_class = &ll_obj_class,
+    .constructor = ll_checkbox_constructor,
+    .destructor = NULL,
+    .event_cb = NULL,
+    .draw_cb = ll_checkbox_draw,
+    .instance_size = sizeof(ll_checkbox_t),
+    .name = "checkbox",
+};
 
 ll_checkbox_t *ll_checkbox_create(ll_obj_t *parent, const char *text, const ll_font_t *font)
 {
-    ll_checkbox_t *checkbox = (ll_checkbox_t *)ll_alloc(sizeof(ll_checkbox_t));
-    if (checkbox == NULL) {
-        return NULL;
-    }
-    if(parent != NULL)
-    {
-        if(parent->first_child == NULL)
-        {
-            parent->first_child = &checkbox->obj;
-        }else
-        {
-            ll_obj_t *current = parent->first_child;
-            while(current->next_sibling != NULL)
-                current = current->next_sibling;         
-            current->next_sibling = &checkbox->obj;
-        }
-    }
+    ll_checkbox_t *checkbox = (ll_checkbox_t *)ll_obj_create(&ll_checkbox_class, parent);
+    if (checkbox == NULL) return NULL;
+
     checkbox->checked = false;
     checkbox->label = ll_label_create(&checkbox->obj, text, font);
     if(checkbox->label == NULL){
@@ -80,19 +81,8 @@ ll_checkbox_t *ll_checkbox_create(ll_obj_t *parent, const char *text, const ll_f
     const ll_font_t *fnt = checkbox->label->font;
     uint16_t h = fnt->glyph_bitmap ? fnt->line_height : fnt->char_h;
     uint16_t w = h + 4 + ll_text_get_width(fnt, text);
-    checkbox->obj.coords.start_x = 0;
-    checkbox->obj.coords.start_y = 0;
     checkbox->obj.coords.end_x = w -1;
     checkbox->obj.coords.end_y = h -1;
-    checkbox->obj.parent = parent;
-    checkbox->obj.next_sibling = NULL;
-    checkbox->obj.styles = NULL;
-    checkbox->obj.style_cnt = 0;
-    checkbox->obj.state = 0;
-    checkbox->obj.flags = 0;
-    checkbox->obj.event_dsc_cnt = 0;
-    checkbox->obj.draw_cb = ll_checkbox_draw;
-    checkbox->obj.flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
     ll_obj_set_pos(&checkbox->label->obj, h + 4, 0);
     ll_obj_add_event_cb(&checkbox->obj, ll_checkbox_event_cb, LL_EVENT_CLICKED, NULL);
     return checkbox;

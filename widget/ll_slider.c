@@ -11,6 +11,12 @@ extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *ar
 extern void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
 extern void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t width, uint8_t side, const ll_area_t *clip);
 
+static void ll_slider_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
+{
+    (void)class_p;
+    obj->flags |= LL_OBJ_FLAG_CLICKABLE;
+}
+
 static void ll_slider_event(ll_obj_t *obj, ll_event_t *e)
 {
     ll_slider_t *slider = (ll_slider_t *)obj;
@@ -75,37 +81,22 @@ static void ll_slider_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_
 
 }
 
+const ll_obj_class_t ll_slider_class = {
+    .base_class = &ll_obj_class,
+    .constructor = ll_slider_constructor,
+    .destructor = NULL,
+    .event_cb = NULL,
+    .draw_cb = ll_slider_draw,
+    .instance_size = sizeof(ll_slider_t),
+    .name = "slider",
+};
+
 ll_slider_t *ll_slider_create(ll_obj_t *parent, int16_t min_value, int16_t max_value, int16_t value)
 {
-    ll_slider_t *slider = (ll_slider_t *)ll_alloc(sizeof(ll_slider_t));
-    if (slider == NULL) {
+    ll_slider_t *slider = (ll_slider_t *)ll_obj_create(&ll_slider_class, parent);
+    if(slider == NULL) {
         return NULL;
     }
-    if(parent != NULL)
-    {
-        if(parent->first_child == NULL)
-        {
-            parent->first_child = &slider->obj;
-        }else
-        {
-            ll_obj_t *current = parent->first_child;
-            while(current->next_sibling != NULL)
-                current = current->next_sibling;         
-            current->next_sibling = &slider->obj;
-        }
-    }
-    slider->obj.parent = parent;
-    slider->obj.first_child = NULL;
-    slider->obj.next_sibling = NULL;
-    slider->obj.styles = NULL;
-    slider->obj.style_cnt = 0;
-    slider->obj.state = 0;
-    slider->obj.flags = 0;
-    slider->obj.event_dsc_cnt = 0;
-    slider->obj.draw_cb = ll_slider_draw;
-    slider->obj.flags |= LL_OBJ_FLAG_CLICKABLE;
-    slider->obj.coords.start_x = 0;
-    slider->obj.coords.start_y = 0;
     slider->obj.coords.end_x = 199;
     slider->obj.coords.end_y = 19;
     slider->min_value = min_value;

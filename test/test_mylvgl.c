@@ -59,7 +59,7 @@ int main ()
 
 
 
-    ll_obj_t *root = ll_obj_create(NULL);
+    ll_obj_t *root = ll_obj_create(&ll_obj_class, NULL);
     ll_label_t *label = ll_label_create(root, "hello world", &ll_font_builtin);
     ll_label_t *label_cn = ll_label_create(root, "你好ABCD123", &ll_font_simsun_16);
     ll_btn_t *btn = ll_btn_create(root, "click me", &ll_font_builtin, 200, 50);
@@ -90,7 +90,7 @@ int main ()
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_PAD_TOP, (ll_style_value_t){.num = 0});
     ll_style_set_prop(&style_flex, LL_STYLE_PROP_FLEX_GAP, (ll_style_value_t){.num = 20});
 
-    ll_obj_t *container = ll_obj_create(root);
+    ll_obj_t *container = ll_obj_create(&ll_obj_class, root);
     ll_obj_add_style(container, &style_flex, LL_SELECTOR(LL_STATE_DEFAULT,  LL_PART_MAIN));
     ll_obj_set_size(container, 400, 200);
     ll_obj_set_pos(container, 200, 100);
@@ -214,7 +214,7 @@ int main ()
     ll_obj_add_style(&slider_obj->obj, &style_slider_knob, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_KNOB));
 
     // 全屏半透明叠加层，压测 alpha 混合帧率
-    ll_obj_t *overlay = ll_obj_create(root);
+    ll_obj_t *overlay = ll_obj_create(&ll_obj_class, root);
     ll_obj_set_size(overlay, disp.vinfo.xres, disp.vinfo.yres);
     ll_obj_set_pos(overlay, 0, 0);
     ll_style_t style_overlay;

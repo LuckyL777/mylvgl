@@ -92,9 +92,21 @@ typedef struct ll_obj{
 }ll_obj_t;
 
 
+typedef struct _ll_obj_class_t{
+    const struct _ll_obj_class_t *base_class;
+    void(*constructor)(const struct _ll_obj_class_t *class_p,ll_obj_t *obj);
+    void(*destructor)(const struct _ll_obj_class_t *class_p,ll_obj_t *obj);
+    void(*event_cb)(const struct _ll_obj_class_t *class_p,ll_obj_t *obj,ll_event_t *event);
+    void (*draw_cb)(ll_obj_t *obj, uint8_t *fb, int line_bytes, const ll_area_t *clip);
+    uint32_t instance_size;
+    const char *name;
+}ll_obj_class_t;
+
+extern const ll_obj_class_t ll_obj_class;
+
 /* ===== API 声明 ===== */
 
-ll_obj_t *ll_obj_create(ll_obj_t *parent);
+ll_obj_t *ll_obj_create(const ll_obj_class_t *class_p, ll_obj_t *parent);
 
 void ll_obj_del(ll_obj_t *obj);
 

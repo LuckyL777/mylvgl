@@ -8,6 +8,12 @@ extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *ar
 extern void ll_draw_rect_border_full(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
 extern void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t width, uint8_t side, const ll_area_t *clip);
 
+static void ll_switch_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
+{
+    (void)class_p;
+    obj->flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
+}
+
 static void ll_switch_event_cb(ll_obj_t *obj, ll_event_t *e)
 {
     if(obj == NULL){
@@ -54,40 +60,23 @@ static void ll_switch_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_
     ll_draw_fill_radius(db, line_bytes, &knob, knob_color.color, knob_opa.num, radius, clip);
 }
 
+const ll_obj_class_t ll_switch_class = {
+    .base_class = &ll_obj_class,
+    .constructor = ll_switch_constructor,
+    .destructor = NULL,
+    .event_cb = NULL,
+    .draw_cb = ll_switch_draw,
+    .instance_size = sizeof(ll_switch_t),
+    .name = "switch",
+};
+
 ll_switch_t *ll_switch_create(ll_obj_t *parent)
 {
-    ll_switch_t *switch_obj = (ll_switch_t *)ll_alloc(sizeof(ll_switch_t));
-    if (switch_obj == NULL) {
-        return NULL;
-    }
-    if(parent != NULL)
-    {
-        if(parent->first_child == NULL)
-        {
-            parent->first_child = &switch_obj->obj;
-        }else
-        {
-            ll_obj_t *current = parent->first_child;
-            while(current->next_sibling != NULL)
-                current = current->next_sibling;         
-            current->next_sibling = &switch_obj->obj;
-        }
-    }
+    ll_switch_t *switch_obj = (ll_switch_t *)ll_obj_create(&ll_switch_class, parent);
+    if (switch_obj == NULL) return NULL;
     switch_obj->checked = false;
-    switch_obj->obj.coords.start_x = 0;
-    switch_obj->obj.coords.start_y = 0;
     switch_obj->obj.coords.end_x = 49;
     switch_obj->obj.coords.end_y = 24;
-    switch_obj->obj.parent = parent;
-    switch_obj->obj.first_child = NULL;
-    switch_obj->obj.next_sibling = NULL;
-    switch_obj->obj.styles = NULL;
-    switch_obj->obj.style_cnt = 0;
-    switch_obj->obj.state = 0;
-    switch_obj->obj.flags = 0;
-    switch_obj->obj.event_dsc_cnt = 0;
-    switch_obj->obj.draw_cb = ll_switch_draw;
-    switch_obj->obj.flags |= LL_OBJ_FLAG_CLICKABLE | LL_OBJ_FLAG_CHECKABLE;
     ll_obj_add_event_cb(&switch_obj->obj, ll_switch_event_cb, LL_EVENT_CLICKED, NULL);
     return switch_obj;
 }

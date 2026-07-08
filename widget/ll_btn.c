@@ -8,6 +8,13 @@ extern void ll_draw_fill_radius(uint8_t *db, int line_bytes, const ll_area_t *ar
 extern void ll_draw_rect_border_full_new(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint32_t radius, uint8_t width, const ll_area_t *clip);
 extern void ll_draw_rect_border(uint8_t *db, int line_bytes, const ll_area_t *area, ll_color_t color, uint8_t opa, uint8_t width, uint8_t side, const ll_area_t *clip);
 
+static void ll_btn_constructor(const ll_obj_class_t *class_p, ll_obj_t *obj)
+{
+    (void)class_p;
+    obj->flags |= LL_OBJ_FLAG_CLICKABLE;
+}
+
+
 static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_area_t *clip)
 {
     if(obj == NULL){
@@ -48,72 +55,27 @@ static void ll_btn_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
     }
 }
 
-
-
-// void ll_btn_set_click_cb(ll_btn_t *btn, ll_btn_cb_t cb)
-// {
-//     if(btn == NULL){
-//         return;
-//     }
-//     btn->cb = cb;
-// }
+const ll_obj_class_t ll_btn_class = {
+    .base_class = &ll_obj_class,
+    .constructor = ll_btn_constructor,
+    .destructor = NULL,
+    .event_cb = NULL,
+    .draw_cb = ll_btn_draw,
+    .instance_size = sizeof(ll_btn_t),
+    .name = "btn",
+};
 
 ll_btn_t *ll_btn_create(ll_obj_t *parent, const char *text, const ll_font_t *font, uint16_t w, uint16_t h)
 {
-    ll_btn_t *btn = (ll_btn_t *)ll_alloc(sizeof(ll_btn_t));
-    if(btn == NULL){
-        return NULL;
-    }
-    btn->obj.coords.start_x = 0;
-    btn->obj.coords.start_y = 0;
-    btn->obj.coords.end_x = w -1;
-    btn->obj.coords.end_y = h -1;
-    if(parent != NULL)
-    {
-        if(parent->first_child == NULL)
-        {
-            parent->first_child = &btn->obj;
-        }else
-        {
-            ll_obj_t *current = parent->first_child;
-            while(current->next_sibling != NULL)
-                current = current->next_sibling;         
-            current->next_sibling = &btn->obj;
-        }
-    }
-    btn->obj.parent = parent;
-    btn->obj.first_child = NULL;
-    btn->obj.next_sibling = NULL;
-    btn->obj.styles = NULL;
-    btn->obj.style_cnt = 0;
-    btn->obj.state = 0;
-    btn->obj.flags = 0;
-    btn->obj.event_dsc_cnt = 0;
-    btn->obj.draw_cb = ll_btn_draw;
-    btn->obj.flags |= LL_OBJ_FLAG_CLICKABLE;
+    ll_btn_t *btn = (ll_btn_t *)ll_obj_create(&ll_btn_class, parent);
+    if(btn == NULL) return NULL;
+    btn->obj.coords.end_x = w - 1;
+    btn->obj.coords.end_y = h - 1;
     btn->label = ll_label_create(&btn->obj, text, font);
-    if(btn->label == NULL){
-        ll_free(btn);
-        return NULL;
-    }
     ll_obj_set_pos(&btn->label->obj, (w - btn->label->obj.coords.end_x - btn->label->obj.coords.start_x + 1)/2, 
-                                         (h - btn->label->obj.coords.end_y - btn->label->obj.coords.start_y + 1)/2);
+                                     (h - btn->label->obj.coords.end_y - btn->label->obj.coords.start_y + 1)/2);
     return btn;
 }
-
-
-// bool ll_btn_is_pressed(ll_btn_t *btn, uint16_t x, uint16_t y)
-// {
-//     if(btn == NULL){
-//         return false;
-//     }
-//     ll_area_t area;
-//     ll_obj_get_screen_coords(&btn->obj, &area);
-//     if(area.start_x <= x && x <= area.end_x && area.start_y <= y && y <= area.end_y){
-//         return true;
-//     }
-//     return false;
-// }
 
 
 

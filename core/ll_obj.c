@@ -4,6 +4,7 @@
 #include "ll_disp.h"
 #include "ll_style.h"
 #include <stdio.h>
+#include <string.h>
 
 
 
@@ -111,20 +112,22 @@ static void ll_obj_draw(ll_obj_t *obj, uint8_t *db, int line_bytes, const ll_are
     
 }
 
+const ll_obj_class_t ll_obj_class = {
+    .base_class = NULL,
+    .constructor = NULL,
+    .destructor = NULL,
+    .event_cb = NULL,
+    .draw_cb = ll_obj_draw,
+    .instance_size = sizeof(ll_obj_t),
+    .name = "ll_obj",
+};
 
-
-ll_obj_t *ll_obj_create(ll_obj_t *parent){
-
-    ll_obj_t *obj = (ll_obj_t *)ll_alloc(sizeof(ll_obj_t));
-    if(obj == NULL){
-        return NULL;
-    }
-    obj->coords.start_x = 0;
-    obj->coords.start_y = 0;
-    obj->coords.end_x = 0;
-    obj->coords.end_y = 0;
-    obj->scroll.x = 0;
-    obj->scroll.y = 0;
+ll_obj_t *ll_obj_create(const ll_obj_class_t *class_p, ll_obj_t *parent)
+{
+    ll_obj_t *obj = (ll_obj_t *)ll_alloc(class_p->instance_size);
+    if(obj == NULL) return NULL;
+    memset(obj, 0, class_p->instance_size);
+    obj->parent = parent;
     if(parent != NULL)
     {
         if(parent->first_child == NULL)
@@ -138,16 +141,9 @@ ll_obj_t *ll_obj_create(ll_obj_t *parent){
             current->next_sibling = obj;
         }
     }
-    obj->parent = parent;
-    obj->first_child = NULL;
-    obj->next_sibling = NULL;
-    obj->styles = NULL;
-    obj->style_cnt = 0;
-    obj->state = 0;
-    obj->flags = 0;
-    obj->event_dsc = NULL;
-    obj->event_dsc_cnt = 0;
-    obj->draw_cb = ll_obj_draw;
+    obj->draw_cb = class_p->draw_cb;
+    if(class_p->constructor)
+        class_p->constructor(class_p,obj);
     return obj;
 }
 
@@ -608,6 +604,10 @@ void ll_obj_scroll_by(ll_obj_t *obj, int16_t dx, int16_t dy)
     obj->scroll.y += dy;
     ll_obj_invalidate(obj);
 }
+
+
+
+
 
 
 
