@@ -21,7 +21,7 @@
 extern const ll_img_dsc_t test_icon;
 extern const ll_img_dsc_t test_qq;
 extern const ll_font_t ll_font_simsun_16;
-
+    ll_disp_t disp;
 #include <stdio.h>
 #include <time.h>
 
@@ -29,8 +29,13 @@ static void ll_btn_click_cb(ll_obj_t *obj,ll_event_t *event)
 {
     if(obj == NULL) return;
     ll_btn_t *btn = (ll_btn_t *)obj;
-
     printf("click btn: %s\n", btn->label->text);
+    ll_obj_t *root = ll_obj_create(&ll_obj_class, disp.layer_top);
+    ll_obj_set_size(root, 50, 50);
+    ll_obj_set_pos(root, 400, 300);
+    root->flags |= LL_OBJ_FLAG_CLICKABLE;
+    printf("root: %p\n", root);
+
 }
 
 static void ll_anim_cb_test(ll_anim_t *anim, void *user_data)
@@ -46,20 +51,21 @@ static void ll_timer_cb_test(ll_timer_t *timer, void *user_data)
 
 int main ()
 {
-    ll_disp_t disp;
+
     if(ll_disp_init(&disp) < 0) return -1;
 
     ll_indev_t indev;
-    ll_indev_init(&indev, 800, 480);
+    ll_indev_init(&indev, &disp);
 
     ll_draw_buf_t db;                                                      
-    ll_draw_buf_init(&db, disp.vinfo.xres, disp.vinfo.yres, disp.bpp_bytes);
+    ll_draw_buf_init(&db, disp.xres, disp.yres, LL_BPP_BYTES);
     if(db.buf == NULL) return -1;
     disp.draw_buf = db.buf;   
 
 
 
     ll_obj_t *root = ll_obj_create(&ll_obj_class, NULL);
+    disp.act_scr = root;
     ll_label_t *label = ll_label_create(root, "hello world", &ll_font_builtin);
     ll_label_t *label_cn = ll_label_create(root, "你好ABCD123", &ll_font_simsun_16);
     ll_btn_t *btn = ll_btn_create(root, "click me", &ll_font_builtin, 200, 50);
@@ -163,7 +169,7 @@ int main ()
     ll_obj_set_pos(&btn1->obj, 150, 180);
     ll_obj_set_pos(&label->obj, 200, 200);
     ll_obj_set_pos(root, 0, 0);
-    ll_obj_set_size(root, 2*disp.vinfo.xres, 2*disp.vinfo.yres);
+    ll_obj_set_size(root, 2*disp.xres, 2*disp.yres);
 
 
     ll_style_t style_checkbox_default,style_checkbox_pressed, style_checkbox_checked;
@@ -215,7 +221,7 @@ int main ()
 
     // 全屏半透明叠加层，压测 alpha 混合帧率
     ll_obj_t *overlay = ll_obj_create(&ll_obj_class, root);
-    ll_obj_set_size(overlay, disp.vinfo.xres, disp.vinfo.yres);
+    ll_obj_set_size(overlay, disp.xres, disp.yres);
     ll_obj_set_pos(overlay, 0, 0);
     ll_style_t style_overlay;
     ll_style_init(&style_overlay);
@@ -223,7 +229,7 @@ int main ()
     ll_style_set_prop(&style_overlay, LL_STYLE_PROP_BG_OPA, (ll_style_value_t){.num = 128});
     ll_obj_add_style(overlay, &style_overlay, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
 
-    ll_render_obj(root, &disp);
+    ll_render_all(&disp);
 
     // 初始渲染写满所有 fb buffer
     for(int i = 0; i < LL_BUF_MODE; i++) {
@@ -240,14 +246,14 @@ int main ()
     while(1){
         ll_timer_handle();
         ll_anim_handle();
-        ll_indev_process(&indev, root);
+        ll_indev_process(&indev);
 
         // 只在数据变化时标记脏区
         ll_perf_inv(&disp, &ll_font_builtin);
 
         if(disp.inv_p > 0) {
             ll_disp_inv_join(&disp);
-            ll_render_obj(root, &disp);
+            ll_render_all(&disp);
             ll_perf_draw(&disp, &ll_font_builtin);
 
             ll_disp_present(&disp);

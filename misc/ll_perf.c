@@ -76,10 +76,10 @@ void ll_perf_inv(ll_disp_t *disp, const ll_font_t *font)
 
     int pad = 4;
     ll_area_t bg = {
-        disp->vinfo.xres - text_w - pad * 2,
-        disp->vinfo.yres - text_h - pad * 2,
-        disp->vinfo.xres - 1,
-        disp->vinfo.yres - 1
+        disp->xres - text_w - pad * 2,
+        disp->yres - text_h - pad * 2,
+        disp->xres - 1,
+        disp->yres - 1
     };
     ll_disp_inv_area(disp, &bg);
 }
@@ -95,8 +95,8 @@ void ll_perf_draw(ll_disp_t *disp, const ll_font_t *font)
     int text_h = font->glyph_bitmap ? font->line_height : font->char_h;
 
     int pad = 4;
-    int x0 = disp->vinfo.xres - text_w - pad * 2;
-    int y0 = disp->vinfo.yres - text_h - pad * 2;
+    int x0 = disp->xres - text_w - pad * 2;
+    int y0 = disp->yres - text_h - pad * 2;
 
     ll_area_t bg = { x0, y0, x0 + text_w + pad * 2 - 1, y0 + text_h + pad * 2 - 1 };
     for(int y = bg.start_y; y <= bg.end_y; y++) {
@@ -108,7 +108,7 @@ void ll_perf_draw(ll_disp_t *disp, const ll_font_t *font)
         }
     }
 
-    ll_area_t clip = { 0, 0, disp->vinfo.xres - 1, disp->vinfo.yres - 1 };
+    ll_area_t clip = { 0, 0, disp->xres - 1, disp->yres - 1 };
     ll_draw_label(disp->draw_buf, disp->line_bytes, font, buf,
                   x0 + pad, y0 + pad, LL_COLOR_WHITE, &clip);
 }

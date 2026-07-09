@@ -1,9 +1,10 @@
 #ifndef LL_DISP_H                                                        
 #define LL_DISP_H                                                        
-                                                                                
+
+#include "ll_area.h"  
+#include "ll_obj.h"
 #include <linux/fb.h>                                                    
-#include <stdint.h>                                                      
-#include "ll_area.h"                                                     
+#include <stdint.h>                                                                                                         
 #include <sys/ioctl.h>    
 #include <string.h>    
 
@@ -13,19 +14,27 @@
 #endif   
 
 #define LL_INV_BUF_SIZE 8
+#define LL_BPP_BYTES 4
 
 typedef struct ll_disp{
-    int fb_fd;
-    struct fb_var_screeninfo vinfo;
     uint8_t *fb_base;
-    int line_bytes;
-    int front_buf;
-    int draw_buf_idx;
-    int bpp_bytes;
     uint8_t *draw_buf;
+    int fb_fd;
+    uint32_t line_bytes;
+    uint32_t front_buf;
+    uint32_t draw_buf_idx;
+
+    struct fb_var_screeninfo vinfo;
+    uint16_t xres;
+    uint16_t yres;
+
     ll_area_t inv_areas[LL_INV_BUF_SIZE];
     uint8_t inv_area_joined[LL_INV_BUF_SIZE];
     uint16_t inv_p;
+
+    ll_obj_t *act_scr;
+    ll_obj_t *layer_top;
+    ll_obj_t *layer_sys;
 } ll_disp_t;
 
 // 初始化: 打开 fb0，mmap，设 yres_virtual                               
@@ -46,7 +55,7 @@ void ll_disp_flush_full(ll_disp_t *disp,const uint8_t *src);
 
 static inline uint8_t *ll_disp_get_draw_buf(ll_disp_t *disp)
 {
-    return disp->fb_base + disp->line_bytes * disp->vinfo.yres * disp->draw_buf_idx;
+    return disp->fb_base + disp->line_bytes * disp->yres * disp->draw_buf_idx;
 }
 
 static inline void ll_disp_flush_inv(ll_disp_t *disp)

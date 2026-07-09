@@ -11,10 +11,7 @@ static ll_disp_t *g_disp = NULL;
 
 int ll_disp_init(ll_disp_t *disp)
 {
-    disp->inv_p = 0;
-    memset(disp->inv_areas, 0, sizeof(disp->inv_areas));
-    memset(disp->inv_area_joined, 0, sizeof(disp->inv_area_joined));
-    disp->draw_buf = NULL;
+    memset(disp, 0, sizeof(ll_disp_t));
 
     disp->fb_fd = open("/dev/fb0", O_RDWR | O_EXCL);                     
     if(disp->fb_fd < 0) { perror("open fb0"); return -1; }
@@ -23,15 +20,16 @@ int ll_disp_init(ll_disp_t *disp)
         perror("FBIOGET_VSCREENINFO");
         return -1;
     }
-                                                                               
-    disp->vinfo.yres_virtual = disp->vinfo.yres * LL_BUF_MODE;
+    disp->xres = disp->vinfo.xres;
+    disp->yres = disp->vinfo.yres;    
+
+    disp->vinfo.yres_virtual = disp->yres * LL_BUF_MODE;
     if(ioctl(disp->fb_fd, FBIOPUT_VSCREENINFO, &disp->vinfo) < 0) {
         perror("FBIOPUT_VSCREENINFO");
     }
     ioctl(disp->fb_fd, FBIOGET_VSCREENINFO, &disp->vinfo);
                                                                                
-    int frame_bytes = disp->vinfo.xres * disp->vinfo.yres                
-                             * disp->vinfo.bits_per_pixel / 8;                  
+    int frame_bytes = disp->xres * disp->yres * LL_BPP_BYTES;                  
     int total = LL_BUF_MODE * frame_bytes;
     
     disp->fb_base = mmap(NULL, total, PROT_READ|PROT_WRITE,
@@ -43,9 +41,20 @@ int ll_disp_init(ll_disp_t *disp)
     }
     bzero(disp->fb_base, total);  
 
-    disp->bpp_bytes = disp->vinfo.bits_per_pixel / 8;
-    disp->line_bytes = disp->vinfo.xres * disp->vinfo.bits_per_pixel / 8;
-    disp->front_buf = 0;
+    disp->line_bytes = disp->xres * LL_BPP_BYTES;
+
+    ll_obj_t *act_scr = ll_obj_create(&ll_obj_class, NULL);
+    disp->act_scr = act_scr;
+    disp->layer_top = ll_obj_create(&ll_obj_class, NULL);
+    disp->layer_top->flags &= ~LL_OBJ_FLAG_CLICKABLE; 
+    disp->layer_top->coords.end_x = disp->xres -1;
+    disp->layer_top->coords.end_y = disp->yres -1;
+    disp->layer_top->draw_cb = NULL;
+    disp->layer_sys = ll_obj_create(&ll_obj_class, NULL);
+    disp->layer_sys->flags &= ~LL_OBJ_FLAG_CLICKABLE; 
+    disp->layer_sys->coords.end_x = disp->xres -1;  
+    disp->layer_sys->coords.end_y = disp->yres -1;
+    disp->layer_sys->draw_cb = NULL;
 
     #if LL_BUF_MODE == 1
     disp->draw_buf_idx = 0;
@@ -53,7 +62,6 @@ int ll_disp_init(ll_disp_t *disp)
     disp->draw_buf_idx = 1;
     #endif
 
-    disp->draw_buf = NULL;
     g_disp = disp;
     return 0;
 }
@@ -61,10 +69,9 @@ int ll_disp_init(ll_disp_t *disp)
 void ll_disp_flush_area(ll_disp_t *disp, const ll_area_t *area, const uint8_t *src)
 {
     if(disp == NULL || area == NULL || src == NULL) return;
-
-    int copy_w = (area->end_x - area->start_x + 1) * disp->bpp_bytes;
-    int offset_x = area->start_x * disp->bpp_bytes;
-    int offset_buf = disp->draw_buf_idx * disp->line_bytes * disp->vinfo.yres;
+    int copy_w = (area->end_x - area->start_x + 1) * LL_BPP_BYTES;
+    int offset_x = area->start_x * LL_BPP_BYTES;
+    int offset_buf = disp->draw_buf_idx * disp->line_bytes * disp->yres;
     for(int y = area->start_y; y <= area->end_y; y++){
         int offset_y = y * disp->line_bytes;
         memcpy(disp->fb_base + offset_buf + offset_y + offset_x, src + offset_y + offset_x, copy_w);
@@ -76,8 +83,8 @@ void ll_disp_flush_full(ll_disp_t *disp,const uint8_t *src)
 {
     if(disp == NULL || src == NULL) return;
 
-    int copy_bytes = disp->line_bytes * disp->vinfo.yres;
-    int offset_buf = disp->draw_buf_idx * disp->line_bytes * disp->vinfo.yres;
+    int copy_bytes = disp->line_bytes * disp->yres;
+    int offset_buf = disp->draw_buf_idx * disp->line_bytes * disp->yres;
     memcpy(disp->fb_base + offset_buf, src, copy_bytes);
 
 }
@@ -88,13 +95,13 @@ void ll_disp_swap(ll_disp_t *disp)
     #if LL_BUF_MODE == 1
     return;
     #elif LL_BUF_MODE == 2
-    disp->vinfo.yoffset = disp->vinfo.yres * disp->draw_buf_idx;
+    disp->vinfo.yoffset = disp->yres * disp->draw_buf_idx;
     ioctl(disp->fb_fd, FBIOPAN_DISPLAY, &disp->vinfo);
     int temp = disp->front_buf;
     disp->front_buf = disp->draw_buf_idx;
     disp->draw_buf_idx = temp;
     #elif LL_BUF_MODE == 3
-    disp->vinfo.yoffset = disp->vinfo.yres * disp->draw_buf_idx;
+    disp->vinfo.yoffset = disp->yres * disp->draw_buf_idx;
     ioctl(disp->fb_fd, FBIOPAN_DISPLAY, &disp->vinfo);
     int temp = disp->front_buf;
     disp->front_buf = disp->draw_buf_idx;
@@ -147,7 +154,7 @@ void ll_disp_inv_area(ll_disp_t *disp, const ll_area_t *area)
         return;
     }
     ll_area_t front_area;
-    ll_area_set(&front_area, 0, 0, disp->vinfo.xres - 1, disp->vinfo.yres - 1);
+    ll_area_set(&front_area, 0, 0, disp->xres - 1, disp->yres - 1);
     if(ll_area_is_disjoint(&front_area, area))
     {
         return;
@@ -164,7 +171,7 @@ void ll_disp_inv_area(ll_disp_t *disp, const ll_area_t *area)
     if(disp->inv_p >= LL_INV_BUF_SIZE)
     {
         disp->inv_p = 1;
-        ll_area_set(&disp->inv_areas[0], 0, 0, disp->vinfo.xres - 1, disp->vinfo.yres - 1);
+        ll_area_set(&disp->inv_areas[0], 0, 0, disp->xres - 1, disp->yres - 1);
         return;
     }
     ll_area_copy(&disp->inv_areas[disp->inv_p], &front_area);

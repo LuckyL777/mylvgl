@@ -26,7 +26,7 @@ static void ll_render_obj_clip(ll_obj_t *obj, uint8_t *draw_buf, int line_bytes,
     }
 }
 
-void ll_render_obj(ll_obj_t *obj, ll_disp_t *disp)
+static inline void ll_render_obj(ll_obj_t *obj, ll_disp_t *disp)
 {
     if(obj == NULL) return;
     if(disp == NULL) return;
@@ -38,3 +38,11 @@ void ll_render_obj(ll_obj_t *obj, ll_disp_t *disp)
         ll_render_obj_clip(obj, draw_buf, disp->line_bytes, &disp->inv_areas[i]);
     }
 }
+
+void ll_render_all(ll_disp_t *disp)
+{
+    ll_render_obj(disp->act_scr, disp);
+    ll_render_obj(disp->layer_top, disp);
+    ll_render_obj(disp->layer_sys, disp);
+}
+

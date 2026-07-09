@@ -2,6 +2,7 @@
 #include "ll_area.h"
 #include "ll_obj.h"
 #include "ll_anim.h"
+#include "ll_disp.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -124,9 +125,10 @@ static void inertia_end_cb_x(ll_anim_t *anim, void *user_data) {
     indev->inertia_anim = NULL;
 }
 
-void ll_indev_init(ll_indev_t *indev, uint16_t screen_w, uint16_t screen_h)
+void ll_indev_init(ll_indev_t *indev, ll_disp_t *disp)
 {
-    ll_hal_indev_init(&indev->hal_indev, screen_w, screen_h);
+    indev->disp = disp;
+    ll_hal_indev_init(&indev->hal_indev, disp->xres, disp->yres);
     indev->press_obj = NULL;
     indev->inertia_anim = NULL;
     indev->bounce_anim_x = NULL;
@@ -142,12 +144,14 @@ void ll_indev_deinit(ll_indev_t *indev)
     indev->press_obj = NULL;
 }
 
-void ll_indev_process(ll_indev_t *indev, ll_obj_t *root)
+void ll_indev_process(ll_indev_t *indev)
 {
    ll_hal_indev_read(&indev->hal_indev);
    if(indev->hal_indev.pressed) {
         if(indev->press_obj == NULL) {//新按下对象
-            ll_obj_t *hit = find_clickable(root, indev->hal_indev.x, indev->hal_indev.y);
+            ll_obj_t *hit = find_clickable(indev->disp->layer_sys, indev->hal_indev.x, indev->hal_indev.y);
+            if(!hit) hit = find_clickable(indev->disp->layer_top, indev->hal_indev.x, indev->hal_indev.y);
+            if(!hit) hit = find_clickable(indev->disp->act_scr, indev->hal_indev.x, indev->hal_indev.y);
             if(hit != NULL) {
                 indev->press_obj = hit;
                 indev->start_x = indev->hal_indev.x;
