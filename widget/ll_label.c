@@ -38,12 +38,21 @@ ll_area_t * clip)
 
 void ll_label_set_text(ll_label_t *label, const char *text)
 {
-    if(label == NULL){
-        return;
-    }
+    if(label == NULL || text == NULL) return;
+
+    // 文本没变则跳过
+    if(label->text && strcmp(label->text, text) == 0) return;
+
+    // 先标记旧区域为脏
+    ll_obj_invalidate(&label->obj);
+
     ll_free(label->text);
     label->text = strdup(text);
-    label->obj.coords.end_x = ll_text_get_width(label->font, text) - 1;
+    if(label->text == NULL) return;
+
+    label->obj.coords.end_x = label->obj.coords.start_x + ll_text_get_width(label->font, text) - 1;
+
+    // 标记新区域为脏
     ll_obj_invalidate(&label->obj);
 }
 

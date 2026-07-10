@@ -55,6 +55,7 @@ static void inertia_cb_x(ll_anim_t *anim, void *user_data) {
 static ll_obj_t *find_clickable(ll_obj_t *obj, uint16_t x, uint16_t y)
 {
     if(obj == NULL) return NULL;
+    if(obj->flags & LL_OBJ_FLAG_HIDDEN) return NULL;
 
     if(obj->flags & LL_OBJ_FLAG_SCROLLABLE) {                  
        ll_area_t area;                                        

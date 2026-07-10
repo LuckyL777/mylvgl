@@ -23,6 +23,7 @@ SRCS = test/test_mylvgl.c \
        widget/ll_checkbox.c \
        widget/ll_slider.c \
        widget/ll_switch.c \
+       widget/ll_dropdown.c \
        input/ll_indev.c \
        input/ll_hal_indev.c \
        misc/ll_timer.c \

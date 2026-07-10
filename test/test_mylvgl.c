@@ -14,6 +14,7 @@
 #include "ll_checkbox.h"
 #include "ll_switch.h"
 #include "ll_slider.h"
+#include "ll_dropdown.h"
 #include "ll_perf.h"
 #include <unistd.h>
 
@@ -219,6 +220,20 @@ int main ()
     ll_obj_add_style(&slider_obj->obj, &style_slider, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
     ll_obj_add_style(&slider_obj->obj, &style_slider_knob, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_KNOB));
 
+    // Dropdown
+    ll_dropdown_t *dd = ll_dropdown_create(root);
+    ll_dropdown_set_options(dd, "Option A\nOption B\nOption C");
+    ll_dropdown_set_font(dd, &ll_font_builtin);
+    ll_obj_set_pos(&dd->obj, 300, 350);
+    ll_style_t style_dd;
+    ll_style_init(&style_dd);
+    ll_style_set_prop(&style_dd, LL_STYLE_PROP_BG_COLOR, (ll_style_value_t){.color = LL_COLOR_WHITE});
+    ll_style_set_prop(&style_dd, LL_STYLE_PROP_TEXT_COLOR, (ll_style_value_t){.color = LL_COLOR_BLACK});
+    ll_style_set_prop(&style_dd, LL_STYLE_PROP_RADIUS, (ll_style_value_t){.num = 4});
+    ll_style_set_prop(&style_dd, LL_STYLE_PROP_BORDER_WIDTH, (ll_style_value_t){.num = 1});
+    ll_style_set_prop(&style_dd, LL_STYLE_PROP_BORDER_COLOR, (ll_style_value_t){.color = LL_COLOR_GRAY});
+    ll_obj_add_style(&dd->obj, &style_dd, LL_SELECTOR(LL_STATE_DEFAULT, LL_PART_MAIN));
+
     // 全屏半透明叠加层，压测 alpha 混合帧率
     ll_obj_t *overlay = ll_obj_create(&ll_obj_class, root);
     ll_obj_set_size(overlay, disp.xres, disp.yres);
@@ -248,13 +263,9 @@ int main ()
         ll_anim_handle();
         ll_indev_process(&indev);
 
-        // 只在数据变化时标记脏区
-        ll_perf_inv(&disp, &ll_font_builtin);
-
         if(disp.inv_p > 0) {
             ll_disp_inv_join(&disp);
             ll_render_all(&disp);
-            ll_perf_draw(&disp, &ll_font_builtin);
 
             ll_disp_present(&disp);
             ll_disp_clear_inv(&disp);

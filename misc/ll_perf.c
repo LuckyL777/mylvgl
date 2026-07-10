@@ -1,11 +1,12 @@
 #include "ll_perf.h"
 #include "ll_font.h"
 #include "ll_color.h"
+#include "ll_mem.h"
+#include "ll_label.h"
+#include "ll_disp.h"
+#include "ll_style.h"
 #include <time.h>
 #include <stdio.h>
-
-extern void ll_draw_label(uint8_t *fb, int line_bytes, const ll_font_t *font,
-                          const char *text, int16_t x, int16_t y, ll_color_t color, const ll_area_t *clip);
 
 static uint32_t fps_cnt;
 static uint32_t fps_current;
@@ -15,6 +16,9 @@ static struct timespec window_start;
 static uint32_t idle_us_sum;
 static struct timespec idle_begin;
 
+static ll_label_t *perf_label;
+static ll_style_t perf_style;
+
 void ll_perf_init(void)
 {
     clock_gettime(CLOCK_MONOTONIC, &window_start);
@@ -22,6 +26,23 @@ void ll_perf_init(void)
     fps_current = 0;
     cpu_current = 0;
     idle_us_sum = 0;
+
+    ll_disp_t *disp = ll_disp_get_global();
+    if(disp == NULL) return;
+
+    perf_label = ll_label_create(disp->layer_top, "0 FPS 0%CPU", &ll_font_builtin);
+    if(perf_label == NULL) return;
+
+    // 预分配 32 字节缓冲区，避免后续 realloc
+    ll_free(perf_label->text);
+    perf_label->text = ll_alloc(32);
+    if(perf_label->text) {
+        snprintf(perf_label->text, 32, "0 FPS 0%%CPU");
+    }
+
+    int text_w = ll_text_get_width(&ll_font_builtin, perf_label->text);
+    int text_h = ll_font_builtin.char_h;
+    ll_obj_set_pos(&perf_label->obj, disp->xres - text_w - 12, disp->yres - text_h - 12);
 }
 
 void ll_perf_idle_begin(void)
@@ -48,67 +69,29 @@ void ll_perf_mark_frame(void)
     fps_cnt++;
 
     if(window_us >= 1000000L) {
-        fps_current = fps_cnt;
+        uint32_t new_fps = fps_cnt;
+        uint32_t new_cpu = 0;
         if(window_us > 0) {
-            cpu_current = 100 - (idle_us_sum * 100) / (uint32_t)window_us;
+            new_cpu = 100 - (idle_us_sum * 100) / (uint32_t)window_us;
         }
+
+        if(new_fps != fps_current || new_cpu != cpu_current) {
+            fps_current = new_fps;
+            cpu_current = new_cpu;
+            if(perf_label && perf_label->text) {
+                ll_obj_invalidate(&perf_label->obj);  // 标记旧位置脏区
+                snprintf(perf_label->text, 32, "%u FPS %u%%CPU", fps_current, cpu_current);
+                ll_disp_t *d = ll_disp_get_global();
+                int tw = ll_text_get_width(perf_label->font, perf_label->text);
+                ll_obj_set_pos(&perf_label->obj, d->xres - tw - 12, d->yres - perf_label->font->char_h - 12);
+            }
+        } else if(perf_label) {
+            // FPS 没变也重绘，避免被 overlay 覆盖后不刷新
+            ll_obj_invalidate(&perf_label->obj);
+        }
+
         fps_cnt = 0;
         idle_us_sum = 0;
         window_start = now;
     }
-}
-
-void ll_perf_inv(ll_disp_t *disp, const ll_font_t *font)
-{
-    if(disp == NULL || font == NULL) return;
-
-    static uint32_t last_fps = UINT32_MAX;
-    static uint32_t last_cpu = UINT32_MAX;
-    if(fps_current == last_fps && cpu_current == last_cpu) return;
-    last_fps = fps_current;
-    last_cpu = cpu_current;
-
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%u FPS %u%%CPU", fps_current, cpu_current);
-
-    int text_w = ll_text_get_width(font, buf);
-    int text_h = font->glyph_bitmap ? font->line_height : font->char_h;
-
-    int pad = 4;
-    ll_area_t bg = {
-        disp->xres - text_w - pad * 2,
-        disp->yres - text_h - pad * 2,
-        disp->xres - 1,
-        disp->yres - 1
-    };
-    ll_disp_inv_area(disp, &bg);
-}
-
-void ll_perf_draw(ll_disp_t *disp, const ll_font_t *font)
-{
-    if(disp == NULL || font == NULL) return;
-
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%u FPS %u%%CPU", fps_current, cpu_current);
-
-    int text_w = ll_text_get_width(font, buf);
-    int text_h = font->glyph_bitmap ? font->line_height : font->char_h;
-
-    int pad = 4;
-    int x0 = disp->xres - text_w - pad * 2;
-    int y0 = disp->yres - text_h - pad * 2;
-
-    ll_area_t bg = { x0, y0, x0 + text_w + pad * 2 - 1, y0 + text_h + pad * 2 - 1 };
-    for(int y = bg.start_y; y <= bg.end_y; y++) {
-        for(int x = bg.start_x; x <= bg.end_x; x++) {
-            uint8_t *px = disp->draw_buf + y * disp->line_bytes + x * LL_BYTES_PER_PIXEL;
-            px[0] = px[0] / 2;
-            px[1] = px[1] / 2;
-            px[2] = px[2] / 2;
-        }
-    }
-
-    ll_area_t clip = { 0, 0, disp->xres - 1, disp->yres - 1 };
-    ll_draw_label(disp->draw_buf, disp->line_bytes, font, buf,
-                  x0 + pad, y0 + pad, LL_COLOR_WHITE, &clip);
 }
